@@ -20,8 +20,8 @@ partir d'un scénario et de façon répétable :
 
 ## Installation (Windows)
 
-Prérequis : GitHub Copilot app, Git, Node.js 20+, Python 3.10+, Microsoft Edge, Azure CLI connecté (`az login`) pour
-la voix.
+Prérequis : GitHub Copilot app, Git, Node.js 20 ou plus (exigé par Playwright 1.65 ; testé avec 26), Python 3
+(testé avec 3.13), Microsoft Edge, Azure CLI connecté (`az login`) pour la voix.
 
 ```powershell
 git clone https://github.com/Tmadkaud/github-demo-studio.git
@@ -34,7 +34,8 @@ powershell -ExecutionPolicy Bypass -File install.ps1
   `~/.copilot/github-demo-studio/backups/<date-heure>/`. `-Mode copy` fait des copies à la place.
 - `tools/setup.ps1` installe le runtime dans `%LOCALAPPDATA%\github-demo-studio` : moteur Remotion, Playwright,
   paquets Python (`-NoSetup` pour sauter cette étape).
-- Dans l'app, recharger les extensions (ou redémarrer l'app) : le canvas « Studio démos GitHub » apparaît.
+- Redémarrer l'app, ou demander à une session de recharger les extensions : le canvas « Studio démos GitHub »
+  apparaît.
 
 Mise à jour : `git pull` dans ce clone (mode lien) ; en mode copie, relancer `install.ps1`.
 
@@ -45,9 +46,11 @@ la skill, met à jour l'onglet Productions et publie les vidéos dans `~/Downloa
 
 ## Travailler à plusieurs sessions en parallèle
 
-- Une session de l'app sur ce repository = un worktree = une branche.
-- Dans cette session, l'app charge le canvas de la branche (`.github/extensions/`, qui remplace le canvas installé),
-  et ce canvas utilise la skill de la même branche.
+- Par défaut, une session de l'app sur ce repository = un worktree = une branche. La première session demande de
+  faire confiance au repository (carte de l'app).
+- Dans cette session, l'app doit charger le canvas de la branche (`.github/extensions/`, qui remplace le canvas
+  installé, d'après la documentation des extensions), et ce canvas utilise la skill de la même branche. Pas encore
+  vérifié dans l'app (01/12/2026 : session de test sans décision de confiance).
 - Chaque checkout lance ses propres outils et scripts de capture, et rend avec son propre moteur
   (`%LOCALAPPDATA%\github-demo-studio\engines\<id>`) : deux branches ne se mélangent pas.
 - Partagé entre toutes les sessions : les données (`~/.copilot/github-demo-studio`) et les dépendances installées.
@@ -59,7 +62,9 @@ la skill, met à jour l'onglet Productions et publie les vidéos dans `~/Downloa
 
 - `~/.copilot/github-demo-studio/` : `environments.json`, runs (un dossier par brief), lexique personnel
   (`lexicon.user.json`), sauvegardes de l'installation.
-- `%LOCALAPPDATA%\github-demo-studio\` : dépendances, moteurs par checkout, profils Edge connectés.
+- `%LOCALAPPDATA%\github-demo-studio\` : dépendances, moteurs par checkout, profils Edge connectés. Un dossier
+  `engines\<id>` contient un lien vers les dépendances partagées : le supprimer avec `cmd /c rmdir /s /q <dossier>`,
+  qui ne suit pas les liens.
 - Vidéos livrées : `~/Downloads/<date>/<id>/`.
 
 ## Limites connues

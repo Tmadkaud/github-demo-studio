@@ -22,7 +22,8 @@ Ce repository contient le « Studio démos GitHub » de Thierry Madkaud (SE GitH
 - Dans une session sur ce repository, le canvas chargé est celui de la branche ; il utilise la skill du même
   checkout. Lancer les outils depuis le checkout : `python skills/github-demo-video/tools/<outil>.py`.
 - Chaque checkout rend avec son propre moteur (`%LOCALAPPDATA%\github-demo-studio\engines\<id>`, rempli par
-  `render.py`) et lance ses scripts de capture depuis `skills/github-demo-video/capture/`.
+  `render.py`) et lance ses scripts de capture depuis `skills/github-demo-video/capture/`. Un dossier `engines\<id>`
+  contient un lien (junction) vers les dépendances partagées : ne le supprimer qu'avec `cmd /c rmdir /s /q`.
 - Partagés par toutes les sessions : les données (`~/.copilot/github-demo-studio` : environnements, runs, lexique
   personnel) et les dépendances (`tools/setup.ps1`). Tester sur une copie de run, jamais sur un run livré ; ne pas
   modifier `environments.json` pour un test.
