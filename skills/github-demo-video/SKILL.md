@@ -1,22 +1,17 @@
 ---
 name: github-demo-video
 description: >-
-  Produit des vidéos de démo GitHub, narrées ou sans voice-over, de bout en bout et de façon répétable,
-  pour n'importe quel scénario : brief (langues fr/en/es/pt, avec ou sans slides, avec ou sans voice-over,
-  palier de durée 1/3/5/15/30/30+ min, environnements de démo), actions réelles sur GitHub et dans la
-  GitHub Copilot app, tournage headless (Playwright + Edge, UI interne masquée) ou hors navigateur (prise
-  automatique de la fenêtre de la GitHub Copilot app par un enregistreur sans intervention humaine, `window_rec`,
-  l'app pilotée par ses propres outils,
-  montage d'après les journaux sans regarder l'app), storyboard, voice-over
-  Azure avec lexique technique (les termes techniques restent écrits en anglais ; la voix de chaque langue
-  garde son accent et lit une réécriture mesurée des termes qu'elle prononce mal), montage Remotion, QA
-  (OCR, audio) et livraison datée dans Téléchargements. À utiliser pour « vidéo de démo GitHub », « démo
-  vidéo d'un scénario », « démo hors navigateur », « démo filmée dans la GitHub Copilot app », « voice-over »,
-  « version sans voice-over », « refaire la vidéo en anglais /
-  espagnol / portugais », « version sans slides », un brief venant du canvas « Studio démos GitHub »
-  (github-demo-studio), ou pour corriger la prononciation d'une vidéo existante. Not for marketing videos
-  of a generic web app (app-demo-video).
+  Produit de bout en bout des vidéos de démo GitHub, narrées ou sans voice-over, pour n'importe quel
+  scénario : brief (fr/en/es/pt, avec ou sans slides, palier de 1 à 30+ min, environnements de démo),
+  actions réelles sur GitHub et dans la GitHub Copilot app, tournage headless (Playwright + Edge) ou prise
+  automatique de la fenêtre de l'app (window_rec, montage d'après les journaux), storyboard, voice-over
+  Azure avec lexique technique (termes techniques en anglais), montage Remotion, QA et livraison datée.
+  À utiliser pour « vidéo de démo GitHub », « démo filmée dans la GitHub Copilot app », « version sans
+  voice-over », « refaire la vidéo en anglais / espagnol / portugais », « version sans slides », un brief
+  du canvas « Studio démos GitHub », ou pour corriger la prononciation d'une vidéo. Not for marketing
+  videos of a generic web app (app-demo-video).
 ---
+
 
 # Vidéos de démo GitHub (github-demo-video)
 
