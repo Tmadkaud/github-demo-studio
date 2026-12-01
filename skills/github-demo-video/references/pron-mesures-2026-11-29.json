@@ -1,0 +1,302 @@
+[
+ {
+  "term": "GitHub",
+  "plain": {
+   "heard": "GitHub.",
+   "acc": 63.0,
+   "pron": 77.8,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "GitHub.",
+   "acc": 97.0,
+   "pron": 98.2,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "GitHub Copilot app",
+  "plain": {
+   "heard": "GitHub Copilot app.",
+   "acc": 55.0,
+   "pron": 59.2,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "GitHub Copilot app.",
+   "acc": 98.0,
+   "pron": 98.6,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "canvas",
+  "plain": {
+   "heard": "Canvas.",
+   "acc": 72.0,
+   "pron": 83.2,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Canvas.",
+   "acc": 100.0,
+   "pron": 100.0,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "pull request",
+  "plain": {
+   "heard": "Pull request.",
+   "acc": 54.0,
+   "pron": 60.8,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Pull request.",
+   "acc": 92.0,
+   "pron": 95.2,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "issue",
+  "plain": {
+   "heard": "Issue.",
+   "acc": 85.0,
+   "pron": 91.0,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Issue.",
+   "acc": 96.0,
+   "pron": 97.6,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "workflow",
+  "plain": {
+   "heard": "Workflow.",
+   "acc": 96.0,
+   "pron": 97.6,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Workflow.",
+   "acc": 100.0,
+   "pron": 100.0,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "code review",
+  "plain": {
+   "heard": "Review Review. Code review.",
+   "acc": 97.0,
+   "pron": 62.8,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Code review.",
+   "acc": 98.0,
+   "pron": 98.8,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "Copilot Fusion",
+  "plain": {
+   "heard": "Copilot Fusion.",
+   "acc": 60.0,
+   "pron": 62.0,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Copilot Fusion.",
+   "acc": 97.0,
+   "pron": 98.2,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "Agent merge",
+  "plain": {
+   "heard": "Agent merge.",
+   "acc": 64.0,
+   "pron": 55.0,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Agent merge.",
+   "acc": 98.0,
+   "pron": 98.8,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "sub-issues",
+  "plain": {
+   "heard": "Sub-issues.",
+   "acc": 74.0,
+   "pron": 84.4,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Sub-issues.",
+   "acc": 92.0,
+   "pron": 95.2,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "repository",
+  "plain": {
+   "heard": "Repository.",
+   "acc": 92.0,
+   "pron": 95.2,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Repository.",
+   "acc": 99.0,
+   "pron": 99.4,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "worktree",
+  "plain": {
+   "heard": "Worktree.",
+   "acc": 95.0,
+   "pron": 97.0,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Worktree.",
+   "acc": 100.0,
+   "pron": 100.0,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "merge",
+  "plain": {
+   "heard": "Merge.",
+   "acc": 92.0,
+   "pron": 95.2,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Merge.",
+   "acc": 100.0,
+   "pron": 100.0,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "push protection",
+  "plain": {
+   "heard": "Push protection.",
+   "acc": 96.0,
+   "pron": 97.6,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Push protection.",
+   "acc": 97.0,
+   "pron": 98.2,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "Projects",
+  "plain": {
+   "heard": "Projects.",
+   "acc": 96.0,
+   "pron": 97.6,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Projects.",
+   "acc": 99.0,
+   "pron": 99.4,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "Playwright",
+  "plain": {
+   "heard": "Playwright.",
+   "acc": 92.0,
+   "pron": 95.2,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Playwright.",
+   "acc": 100.0,
+   "pron": 100.0,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "Autofix",
+  "plain": {
+   "heard": "Autofix.",
+   "acc": 97.0,
+   "pron": 98.2,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Autofix.",
+   "acc": 99.0,
+   "pron": 99.4,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "secret scanning",
+  "plain": {
+   "heard": "Secret scanning.",
+   "acc": 46.0,
+   "pron": 29.2,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Secret scanning.",
+   "acc": 97.0,
+   "pron": 98.2,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "commit",
+  "plain": {
+   "heard": "Commit. Commit.",
+   "acc": 29.0,
+   "pron": 12.6,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Commit, commit. Commit.",
+   "acc": 97.0,
+   "pron": 59.8,
+   "status": "Success"
+  }
+ },
+ {
+  "term": "build",
+  "plain": {
+   "heard": "Build.",
+   "acc": 100.0,
+   "pron": 100.0,
+   "status": "Success"
+  },
+  "wrapped": {
+   "heard": "Build.",
+   "acc": 100.0,
+   "pron": 100.0,
+   "status": "Success"
+  }
+ }
+]

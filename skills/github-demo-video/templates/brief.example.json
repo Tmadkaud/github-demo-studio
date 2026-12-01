@@ -1,0 +1,13 @@
+{
+ "id": "2026-12-02-agents-paralleles",
+ "title": "Agents en parallèle",
+ "scenario": "Montrer à un CTO bancaire qu'on peut confier trois conceptions d'une même feature à trois agents (Copilot, Claude, Codex), les piloter depuis GitHub et choisir sur pièces, sans perdre la gouvernance (rulesets, review humaine).",
+ "audience": "CTO et responsables plateforme, banque",
+ "languages": ["fr", "en"],
+ "voices": {"fr": "fr-FR-VivienneMultilingualNeural", "en": "en-US-AvaMultilingualNeural"},
+ "slides": true,
+ "duration_tier": "3",
+ "environments": ["bassoon"],
+ "notes": "Pas de données client. Montrer la timeline réelle des pull requests.",
+ "output_dir": "C:\\Users\\tmadkaud\\Downloads\\2026-12-02\\2026-12-02-agents-paralleles"
+}

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# Runtime files written next to the sources
+.source-write.lock
+*.tmp
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Runs, videos, environments and personal data are never stored here:
+# they live in ~/.copilot/github-demo-studio (GITHUB_DEMO_STUDIO_HOME) and %LOCALAPPDATA%\github-demo-studio.

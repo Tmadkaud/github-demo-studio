@@ -1,0 +1,1607 @@
+{
+ "version": 1,
+ "updated": "2026-11-30",
+ "doc": "Technical lexicon for narrating GitHub demos. Rule: technical terms stay in English in writing. Spoken: in fr/es/pt narration the native voice reads the whole sentence (languages.<lang>.terms_mode 'native', 30/11/2026); terms it mispronounces carry a respelling say_<lang> (SSML <sub alias>, same voice), chosen by measurement with tools/pron_tune.py (Azure en-US pronunciation assessment of the term + speech recognition in the narration language). say_<lang> equal to the term = read as written (blocks the word-by-word composition of multi-word terms). terms_mode 'switch' = 29/11 behaviour (<lang xml:lang='en-US'> around each term): more English term in isolation, but the accent jumps before and after the term (Thierry, 30/11/2026). 'say' = spoken form in English narration. 'case': true = case-sensitive match. 're' = custom regex. 'g' = gender in fr/es/pt (writing guidance).",
+ "english_locale": "en-US",
+ "languages": {
+  "fr": {
+   "name": "Français",
+   "locale": "fr-FR",
+   "voice": "fr-FR-VivienneMultilingualNeural",
+   "voices": [
+    "fr-FR-VivienneMultilingualNeural",
+    "fr-FR-RemyMultilingualNeural",
+    "fr-FR-LucienMultilingualNeural"
+   ],
+   "wpm": 190,
+   "wpm_source": "mesuré le 29/11/2026 : 1632 mots en 515 s (7 storyboards EBC)",
+   "terms_mode": "native",
+   "typography": "fr",
+   "date_format": "%d/%m/%Y"
+  },
+  "en": {
+   "name": "English",
+   "locale": "en-US",
+   "voice": "en-US-AvaMultilingualNeural",
+   "wpm_source": "mesuré le 29/11/2026 : 1557 mots en 601 s (7 storyboards EBC)",
+   "voices": [
+    "en-US-AvaMultilingualNeural",
+    "en-US-AndrewMultilingualNeural",
+    "en-US-EmmaMultilingualNeural",
+    "en-US-BrianMultilingualNeural",
+    "en-GB-AdaMultilingualNeural",
+    "en-GB-OllieMultilingualNeural"
+   ],
+   "wpm": 155,
+   "typography": "en",
+   "date_format": "%b %d, %Y"
+  },
+  "es": {
+   "name": "Español",
+   "locale": "es-ES",
+   "voice": "es-ES-XimenaMultilingualNeural",
+   "voices": [
+    "es-ES-XimenaMultilingualNeural",
+    "es-ES-ArabellaMultilingualNeural",
+    "es-ES-IsidoraMultilingualNeural",
+    "es-ES-TristanMultilingualNeural",
+    "es-MX-DaliaMultilingualNeural",
+    "es-MX-JorgeMultilingualNeural"
+   ],
+   "wpm": 160,
+   "wpm_source": "estimation, à mesurer",
+   "terms_mode": "native",
+   "typography": "es",
+   "date_format": "%d/%m/%Y"
+  },
+  "pt": {
+   "name": "Português (Brasil)",
+   "locale": "pt-BR",
+   "voice": "pt-BR-ThalitaMultilingualNeural",
+   "voices": [
+    "pt-BR-ThalitaMultilingualNeural",
+    "pt-BR-MacerioMultilingualNeural"
+   ],
+   "variants": {
+    "pt-PT": "Português (Portugal): same pt-BR multilingual voice, native text wrapped in <lang xml:lang='pt-PT'> (no multilingual pt-PT voice exists on Azure, list checked 29/11/2026)."
+   },
+   "wpm": 150,
+   "wpm_source": "estimation, à mesurer",
+   "terms_mode": "native",
+   "typography": "pt",
+   "date_format": "%d/%m/%Y"
+  }
+ },
+ "terms": [
+  {
+   "t": "GitHub Copilot app",
+   "forms": [
+    "Copilot app"
+   ],
+   "cat": "product",
+   "g": {
+    "fr": "f",
+    "es": "f",
+    "pt": "m"
+   },
+   "note": "fr: « la GitHub Copilot app », « l'app » ; es: « la GitHub Copilot app » ; pt: « o GitHub Copilot app »."
+  },
+  {
+   "t": "GitHub Copilot",
+   "cat": "product"
+  },
+  {
+   "t": "GitHub Advanced Security",
+   "cat": "product"
+  },
+  {
+   "t": "GitHub Code Security",
+   "cat": "product"
+  },
+  {
+   "t": "GitHub Secret Protection",
+   "cat": "product"
+  },
+  {
+   "t": "GitHub Enterprise Cloud",
+   "cat": "product"
+  },
+  {
+   "t": "GitHub Enterprise Server",
+   "cat": "product"
+  },
+  {
+   "t": "GitHub Enterprise",
+   "cat": "product"
+  },
+  {
+   "t": "GitHub Actions",
+   "cat": "product"
+  },
+  {
+   "t": "GitHub Projects",
+   "cat": "product"
+  },
+  {
+   "t": "GitHub Codespaces",
+   "cat": "product"
+  },
+  {
+   "t": "GitHub Universe",
+   "cat": "product"
+  },
+  {
+   "t": "github.com",
+   "cat": "product",
+   "say": "GitHub dot com",
+   "note": "URL lue en anglais."
+  },
+  {
+   "t": "GitHub",
+   "cat": "product",
+   "note": "Always written « GitHub » (capital H).",
+   "say_fr": "Guite-heub",
+   "say_es": "Guit-job",
+   "say_pt": "Guit-Râb"
+  },
+  {
+   "t": "GHE.com",
+   "cat": "product",
+   "say": "G H E dot com"
+  },
+  {
+   "t": "GHAS",
+   "cat": "acronym",
+   "say": "G H A S"
+  },
+  {
+   "t": "Copilot Chat",
+   "cat": "product"
+  },
+  {
+   "t": "Copilot CLI",
+   "cat": "product",
+   "say": "Copilot C L I"
+  },
+  {
+   "t": "Copilot coding agent",
+   "cat": "product",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "Copilot cloud agent",
+   "cat": "product",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "Copilot code review",
+   "cat": "product",
+   "g": {
+    "fr": "f"
+   }
+  },
+  {
+   "t": "Copilot Autofix",
+   "cat": "product"
+  },
+  {
+   "t": "Copilot Fusion",
+   "cat": "product",
+   "note": "Fusion tiers: Standard, High, Max. Never translate « Fusion » as merge."
+  },
+  {
+   "t": "Copilot Memory",
+   "cat": "product"
+  },
+  {
+   "t": "Copilot Spaces",
+   "cat": "product"
+  },
+  {
+   "t": "Copilot",
+   "cat": "product"
+  },
+  {
+   "t": "Fusion",
+   "case": true,
+   "cat": "product",
+   "note": "Capital F only = Copilot Fusion. Lowercase « fusion » = merge, to avoid in fr."
+  },
+  {
+   "t": "High",
+   "case": true,
+   "cat": "ui",
+   "note": "Fusion tier."
+  },
+  {
+   "t": "Single",
+   "case": true,
+   "cat": "ui",
+   "note": "Fusion strategy (Single, Cascade, Critique)."
+  },
+  {
+   "t": "Balanced",
+   "case": true,
+   "cat": "ui",
+   "note": "Copilot code review effort."
+  },
+  {
+   "t": "Agent merge",
+   "cat": "product",
+   "g": {
+    "fr": "m"
+   },
+   "say_fr": "Agent merge"
+  },
+  {
+   "t": "Actions",
+   "case": true,
+   "cat": "product",
+   "note": "Capital A only (GitHub Actions)."
+  },
+  {
+   "t": "Projects",
+   "forms": [
+    "Project"
+   ],
+   "case": true,
+   "cat": "product",
+   "note": "Capital P = GitHub Project / project of the app. fr: « le Project »."
+  },
+  {
+   "t": "Codespaces",
+   "forms": [
+    "codespace",
+    "codespaces"
+   ],
+   "cat": "product"
+  },
+  {
+   "t": "Dependabot",
+   "cat": "product"
+  },
+  {
+   "t": "CodeQL",
+   "cat": "product",
+   "say": "Code Q L"
+  },
+  {
+   "t": "Playwright",
+   "cat": "product",
+   "say_es": "pléi-rait",
+   "say_pt": "plêi-ráit"
+  },
+  {
+   "t": "Visual Studio Code",
+   "cat": "product"
+  },
+  {
+   "t": "VS Code",
+   "cat": "product",
+   "say": "V S Code"
+  },
+  {
+   "t": "Azure DevOps",
+   "cat": "product"
+  },
+  {
+   "t": "Azure Boards",
+   "cat": "product"
+  },
+  {
+   "t": "Azure Pipelines",
+   "cat": "product"
+  },
+  {
+   "t": "Azure",
+   "cat": "product"
+  },
+  {
+   "t": "Microsoft Entra ID",
+   "forms": [
+    "Entra ID"
+   ],
+   "cat": "product",
+   "say": "Entra I D"
+  },
+  {
+   "t": "Microsoft Foundry",
+   "cat": "product"
+  },
+  {
+   "t": "Microsoft",
+   "cat": "product"
+  },
+  {
+   "t": "Jira",
+   "cat": "product"
+  },
+  {
+   "t": "Jenkins",
+   "cat": "product"
+  },
+  {
+   "t": "GitLab",
+   "cat": "product"
+  },
+  {
+   "t": "Bitbucket",
+   "cat": "product"
+  },
+  {
+   "t": "SonarQube",
+   "cat": "product"
+  },
+  {
+   "t": "Terraform",
+   "cat": "product"
+  },
+  {
+   "t": "Kubernetes",
+   "cat": "product"
+  },
+  {
+   "t": "Docker",
+   "cat": "product"
+  },
+  {
+   "t": "Node.js",
+   "cat": "product",
+   "say": "Node J S"
+  },
+  {
+   "t": "Node",
+   "case": true,
+   "cat": "product"
+  },
+  {
+   "t": "npm",
+   "cat": "product",
+   "say": "N P M"
+  },
+  {
+   "t": "TypeScript",
+   "cat": "product"
+  },
+  {
+   "t": "JavaScript",
+   "cat": "product"
+  },
+  {
+   "t": "React",
+   "case": true,
+   "cat": "product"
+  },
+  {
+   "t": "Swagger",
+   "cat": "product"
+  },
+  {
+   "t": "OpenAPI",
+   "cat": "product",
+   "say": "Open A P I"
+  },
+  {
+   "t": "OpenAI",
+   "cat": "product",
+   "say": "Open A I"
+  },
+  {
+   "t": "Anthropic",
+   "cat": "product"
+  },
+  {
+   "t": "Slack",
+   "cat": "product"
+  },
+  {
+   "t": "Teams",
+   "case": true,
+   "cat": "product"
+  },
+  {
+   "t": "Claude",
+   "cat": "product",
+   "en": false,
+   "note": "Same reading in all four languages."
+  },
+  {
+   "t": "Codex",
+   "cat": "product",
+   "en": false
+  },
+  {
+   "t": "Vitest",
+   "cat": "product",
+   "say": "vee test"
+  },
+  {
+   "t": "README",
+   "cat": "jargon",
+   "say": "read me"
+  },
+  {
+   "t": "JSON",
+   "case": true,
+   "cat": "jargon"
+  },
+  {
+   "t": "YAML",
+   "case": true,
+   "cat": "jargon"
+  },
+  {
+   "t": "Markdown",
+   "cat": "jargon"
+  },
+  {
+   "t": "pull request",
+   "forms": [
+    "pull requests",
+    "pull-request",
+    "pull-requests"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f",
+    "es": "f",
+    "pt": "m"
+   },
+   "say_es": "pul rikuest"
+  },
+  {
+   "t": "merge request",
+   "forms": [
+    "merge requests"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f"
+   }
+  },
+  {
+   "t": "sub-issue",
+   "forms": [
+    "sub-issues",
+    "sub issue",
+    "sub issues"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f",
+    "es": "f",
+    "pt": "f"
+   }
+  },
+  {
+   "t": "issue",
+   "forms": [
+    "issues"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f",
+    "es": "f",
+    "pt": "f"
+   },
+   "note": "fr : éviter « à l'issue de » (= à la fin de) dans une narration : le lexique le prend pour le terme anglais (lecture faussée dès qu'une réécriture say_fr existe)."
+  },
+  {
+   "t": "epic",
+   "forms": [
+    "epics"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f"
+   },
+   "note": "fr: « une epic ».",
+   "say_fr": "èpic"
+  },
+  {
+   "t": "backlog",
+   "forms": [
+    "backlogs"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "board",
+   "forms": [
+    "boards"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "sprint",
+   "forms": [
+    "sprints"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "roadmap",
+   "forms": [
+    "roadmaps"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f"
+   }
+  },
+  {
+   "t": "milestone",
+   "forms": [
+    "milestones"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f"
+   }
+  },
+  {
+   "t": "repository",
+   "forms": [
+    "repositories"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "say_es": "ripósitori"
+  },
+  {
+   "t": "repo",
+   "forms": [
+    "repos"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "fork",
+   "forms": [
+    "forks"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "branch",
+   "forms": [
+    "branches"
+   ],
+   "case": true,
+   "cat": "jargon",
+   "note": "fr: « branche » (French) is fine too."
+  },
+  {
+   "t": "main",
+   "re": "(?:(?<=branche )|(?<=branch )|(?<=rama )|(?<=ramo ))main\\b",
+   "cat": "jargon",
+   "note": "Branch name: write « la branche main ».",
+   "say_fr": "méyne"
+  },
+  {
+   "t": "commit",
+   "forms": [
+    "commits"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "say_fr": "commite"
+  },
+  {
+   "t": "push",
+   "forms": [
+    "pushes"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "pull",
+   "case": true,
+   "cat": "jargon"
+  },
+  {
+   "t": "merge",
+   "forms": [
+    "merges"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "note": "fr: « le merge », « avant le merge »."
+  },
+  {
+   "t": "merge conflict",
+   "forms": [
+    "merge conflicts"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "rebase",
+   "cat": "jargon"
+  },
+  {
+   "t": "cherry-pick",
+   "cat": "jargon"
+  },
+  {
+   "t": "diff",
+   "forms": [
+    "diffs"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "code review",
+   "forms": [
+    "code reviews"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f"
+   }
+  },
+  {
+   "t": "review",
+   "forms": [
+    "reviews"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f"
+   },
+   "say_fr": "riviou"
+  },
+  {
+   "t": "reviewer",
+   "forms": [
+    "reviewers"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "say_fr": "rivioueur"
+  },
+  {
+   "t": "agentic workflow",
+   "forms": [
+    "agentic workflows"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "say_es": "ayéntic uórk-flou",
+   "say_pt": "adjêntic uôrc-flou"
+  },
+  {
+   "t": "workflow",
+   "forms": [
+    "workflows"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "pipeline",
+   "forms": [
+    "pipelines"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "build",
+   "forms": [
+    "builds"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "runner",
+   "forms": [
+    "runners"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "status check",
+   "forms": [
+    "status checks"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "check",
+   "forms": [
+    "checks"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "say_fr": "tchek"
+  },
+  {
+   "t": "CI/CD",
+   "cat": "acronym",
+   "en": false,
+   "say": "C I C D"
+  },
+  {
+   "t": "prompt",
+   "forms": [
+    "prompts"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "say_fr": "prommpte"
+  },
+  {
+   "t": "token",
+   "forms": [
+    "tokens"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "model picker",
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "say_fr": "modeul pikeur"
+  },
+  {
+   "t": "AI credits",
+   "forms": [
+    "AI credit"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "premium requests",
+   "forms": [
+    "premium request"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "canvas",
+   "forms": [
+    "canvases"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "say_fr": "kanvasse"
+  },
+  {
+   "t": "worktree",
+   "forms": [
+    "worktrees"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "say_es": "uórk-tri",
+   "say_pt": "uôrc-tri"
+  },
+  {
+   "t": "sandbox",
+   "forms": [
+    "sandboxes"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f"
+   }
+  },
+  {
+   "t": "skill",
+   "forms": [
+    "skills"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f"
+   }
+  },
+  {
+   "t": "hook",
+   "forms": [
+    "hooks"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "custom instructions",
+   "cat": "jargon"
+  },
+  {
+   "t": "coding agent",
+   "forms": [
+    "coding agents"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "cloud agent",
+   "forms": [
+    "cloud agents"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "agentic autofix",
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "Autofix",
+   "cat": "product"
+  },
+  {
+   "t": "code scanning",
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "secret scanning",
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "say_fr": "sicrette scanning"
+  },
+  {
+   "t": "push protection",
+   "cat": "jargon",
+   "g": {
+    "fr": "f"
+   }
+  },
+  {
+   "t": "ruleset",
+   "forms": [
+    "rulesets"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "branch protection",
+   "cat": "jargon"
+  },
+  {
+   "t": "CODEOWNERS",
+   "cat": "jargon",
+   "say": "code owners"
+  },
+  {
+   "t": "audit log",
+   "forms": [
+    "audit logs"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "security campaign",
+   "forms": [
+    "security campaigns"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "dependency review",
+   "cat": "jargon"
+  },
+  {
+   "t": "SBOM",
+   "cat": "acronym",
+   "say": "S bomb"
+  },
+  {
+   "t": "shift left",
+   "forms": [
+    "shift-left"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "Agentic DevOps",
+   "cat": "jargon"
+  },
+  {
+   "t": "DevSecOps",
+   "cat": "jargon"
+  },
+  {
+   "t": "DevOps",
+   "cat": "jargon"
+  },
+  {
+   "t": "platform engineering",
+   "cat": "jargon"
+  },
+  {
+   "t": "inner source",
+   "forms": [
+    "innersource",
+    "InnerSource"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "developer experience",
+   "cat": "jargon"
+  },
+  {
+   "t": "lock file",
+   "forms": [
+    "lock files",
+    "lockfile",
+    "lockfiles"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "say_fr": "loque faïle"
+  },
+  {
+   "t": "logs",
+   "forms": [
+    "log"
+   ],
+   "case": true,
+   "cat": "jargon",
+   "say_fr": "logues"
+  },
+  {
+   "t": "timeout",
+   "forms": [
+    "timeouts"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "draft",
+   "forms": [
+    "drafts"
+   ],
+   "cat": "jargon",
+   "note": "fr: « en draft »."
+  },
+  {
+   "t": "screenshot",
+   "forms": [
+    "screenshots"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "feature",
+   "forms": [
+    "features"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f"
+   }
+  },
+  {
+   "t": "hotfix",
+   "forms": [
+    "hotfixes"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "fix",
+   "forms": [
+    "fixes"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   }
+  },
+  {
+   "t": "dashboard",
+   "forms": [
+    "dashboards"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "frontend",
+   "forms": [
+    "front-end"
+   ],
+   "cat": "jargon",
+   "say_fr": "fronnt-ènde"
+  },
+  {
+   "t": "backend",
+   "forms": [
+    "back-end"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "endpoint",
+   "forms": [
+    "endpoints"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "payload",
+   "forms": [
+    "payloads"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "staging",
+   "cat": "jargon"
+  },
+  {
+   "t": "release",
+   "forms": [
+    "releases"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "drawer",
+   "cat": "jargon",
+   "say_fr": "drôheur"
+  },
+  {
+   "t": "launcher",
+   "cat": "jargon",
+   "say_fr": "laune-cheur",
+   "say_es": "láuncher"
+  },
+  {
+   "t": "input",
+   "forms": [
+    "inputs"
+   ],
+   "cat": "jargon"
+  },
+  {
+   "t": "end-to-end",
+   "cat": "jargon"
+  },
+  {
+   "t": "agentic",
+   "cat": "jargon"
+  },
+  {
+   "t": "timeline",
+   "forms": [
+    "timelines"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "f"
+   }
+  },
+  {
+   "t": "desktop",
+   "cat": "jargon"
+  },
+  {
+   "t": "artifact",
+   "forms": [
+    "artifacts"
+   ],
+   "cat": "jargon",
+   "g": {
+    "fr": "m"
+   },
+   "note": "Issue artifacts (GitHub)."
+  },
+  {
+   "t": "public preview",
+   "cat": "jargon"
+  },
+  {
+   "t": "preview",
+   "cat": "jargon"
+  },
+  {
+   "t": "AI Scan",
+   "cat": "product"
+  },
+  {
+   "t": "GA",
+   "case": true,
+   "cat": "acronym",
+   "en": false,
+   "note": "General availability."
+  },
+  {
+   "t": "MCP",
+   "cat": "acronym",
+   "en": false,
+   "note": "Letters read natively (fr « èm-cé-pé »)."
+  },
+  {
+   "t": "API",
+   "cat": "acronym",
+   "en": false
+  },
+  {
+   "t": "CI",
+   "case": true,
+   "cat": "acronym",
+   "en": false
+  },
+  {
+   "t": "PR",
+   "case": true,
+   "cat": "acronym",
+   "en": false,
+   "note": "Prefer « pull request » in narration."
+  },
+  {
+   "t": "SQL",
+   "cat": "acronym",
+   "en": false
+  },
+  {
+   "t": "IA",
+   "case": true,
+   "cat": "acronym",
+   "en": false
+  },
+  {
+   "t": "SSO",
+   "cat": "acronym",
+   "en": false
+  },
+  {
+   "t": "CVE",
+   "cat": "acronym",
+   "en": false
+  }
+ ],
+ "spoken_rules": [
+  {
+   "re": "\\bgpt-(\\d+(?:\\.\\d+)?)-([a-z]+)\\b",
+   "say": "GPT \\1 \\2",
+   "note": "Model IDs (on-screen text); avoid them in narration."
+  },
+  {
+   "re": "\\bclaude-([a-z]+)-(\\d+(?:\\.\\d+)?)\\b",
+   "say": "Claude \\1 \\2"
+  },
+  {
+   "re": "\\.mcp\\.json\\b",
+   "say": "dot M C P dot JSON"
+  }
+ ],
+ "avoid": {
+  "fr": [
+   {
+    "re": "\\b(demandes?|requêtes?) de (tirage|fusion|extraction)\\b",
+    "use": "pull request"
+   },
+   {
+    "re": "\\bdépôts?\\b",
+    "use": "repository (ou repo)"
+   },
+   {
+    "re": "(?<!Copilot )\\bfusion\\b",
+    "case": true,
+    "use": "merge (« le merge »)"
+   },
+   {
+    "re": "\\bfusionn\\w*",
+    "use": "merge (« avant le merge », « faire le merge »)"
+   },
+   {
+    "re": "\\brevues? de code\\b",
+    "use": "code review"
+   },
+   {
+    "re": "\\brevues?\\b",
+    "use": "review (ou code review)"
+   },
+   {
+    "re": "\\brelecteurs?\\b",
+    "use": "reviewer"
+   },
+   {
+    "re": "\\bflux de travail\\b",
+    "use": "workflow"
+   },
+   {
+    "re": "\\bworkflows? agentiques?\\b",
+    "use": "agentic workflow"
+   },
+   {
+    "re": "\\bautofix agentique\\b",
+    "use": "agentic autofix"
+   },
+   {
+    "re": "\\bcanevas\\b",
+    "use": "canvas"
+   },
+   {
+    "re": "\\bépiques?\\b",
+    "use": "epic"
+   },
+   {
+    "re": "\\bsous-(issues?|tâches?)\\b",
+    "use": "sub-issue"
+   },
+   {
+    "re": "\\bjetons?\\b",
+    "use": "token"
+   },
+   {
+    "re": "\\bjournal d'audit\\b",
+    "use": "audit log"
+   },
+   {
+    "re": "\\bjournaux\\b|\\bjournal\\b",
+    "use": "logs"
+   },
+   {
+    "re": "\\bfichiers? de verrouillage\\b",
+    "use": "lock file"
+   },
+   {
+    "re": "\\bbrouillons?\\b",
+    "use": "draft (« en draft »)"
+   },
+   {
+    "re": "\\bcorrectifs?\\b",
+    "use": "fix"
+   },
+   {
+    "re": "\\bconsignes?\\b",
+    "use": "prompt (ou instructions)"
+   },
+   {
+    "re": "\\bcopies? de travail\\b",
+    "use": "worktree"
+   },
+   {
+    "re": "\\bdélai (maximal|maximum|d'expiration)\\b",
+    "use": "timeout"
+   },
+   {
+    "re": "\\bcaptures?( d'écran)?\\b",
+    "use": "screenshots"
+   },
+   {
+    "re": "\\bsélecteur( de modèles?)?\\b",
+    "use": "model picker"
+   },
+   {
+    "re": "\\bpoussées?\\b|\\bpouss(e|ent|er|é|ée|és|ées)\\b",
+    "use": "push"
+   },
+   {
+    "re": "\\bbranche principale\\b",
+    "use": "branche main"
+   },
+   {
+    "re": "\\bintégration continue\\b",
+    "use": "CI"
+   },
+   {
+    "re": "\\banalyse (du |de )?code\\b",
+    "use": "code scanning"
+   },
+   {
+    "re": "\\b(analyse|détection) (des|de) secrets\\b",
+    "use": "secret scanning"
+   },
+   {
+    "re": "\\bprotection (au|du|des|contre les) (push|poussées)\\b",
+    "use": "push protection"
+   },
+   {
+    "re": "\\bensembles? de règles\\b",
+    "use": "ruleset"
+   },
+   {
+    "re": "\\bagents? de codage\\b",
+    "use": "coding agent"
+   },
+   {
+    "re": "\\blanceur\\b",
+    "use": "launcher"
+   },
+   {
+    "re": "\\btiroir\\b",
+    "use": "drawer"
+   },
+   {
+    "re": "\\btableau de bord\\b",
+    "use": "dashboard"
+   },
+   {
+    "re": "\\btableau\\b",
+    "use": "board"
+   },
+   {
+    "re": "(?<!AI )\\bcrédits\\b",
+    "use": "AI credits"
+   },
+   {
+    "re": "\\bparcours (de |du )?navigateur\\b",
+    "use": "tests end-to-end Playwright"
+   },
+   {
+    "re": "\\bsaisie\\b",
+    "use": "input"
+   },
+   {
+    "re": "\\bconstats?\\b",
+    "use": "commentaires (ou findings)"
+   },
+   {
+    "re": "\\bchronologie\\b",
+    "use": "timeline"
+   },
+   {
+    "re": "\\bà l'issue d[eu]s?\\b",
+    "use": "« à la fin de » (« issue » serait lu en anglais)"
+   },
+   {
+    "re": "\\bapplication de bureau\\b",
+    "use": "application desktop"
+   },
+   {
+    "re": "\\bartefacts?\\b",
+    "use": "artifact"
+   },
+   {
+    "re": "\\bpréversion\\b",
+    "use": "preview"
+   },
+   {
+    "re": "\\b(push|merg)(é|ée|és|ées|er)\\b",
+    "use": "nom anglais : « le push », « le merge » (le participe francisé sonne mal en synthèse vocale)"
+   },
+   {
+    "re": "\\bpropositions? de modification\\b",
+    "use": "suggestion"
+   },
+   {
+    "re": "\\b(le|du|au) GitHub Copilot app\\b",
+    "case": true,
+    "use": "la / de la / à la GitHub Copilot app"
+   },
+   {
+    "re": "\\b(Le|Du|Au) GitHub Copilot app\\b",
+    "case": true,
+    "use": "La / De la / À la GitHub Copilot app"
+   },
+   {
+    "re": "\\bl'application GitHub Copilot\\b",
+    "use": "la GitHub Copilot app"
+   },
+   {
+    "re": "\\bGithub\\b",
+    "case": true,
+    "use": "GitHub"
+   },
+   {
+    "re": "(?<![@/\\w-])copilot\\b",
+    "case": true,
+    "use": "Copilot"
+   }
+  ],
+  "es": [
+   {
+    "re": "\\bsolicitud(es)? de (incorporación de cambios|extracción|cambios|fusión|pull)\\b",
+    "use": "pull request"
+   },
+   {
+    "re": "\\bflujos? de trabajo\\b",
+    "use": "workflow"
+   },
+   {
+    "re": "\\blienzos?\\b",
+    "use": "canvas"
+   },
+   {
+    "re": "\\bfusion(ar|ado|ada|es)?\\b|\\bfusión\\b",
+    "case": true,
+    "use": "merge"
+   },
+   {
+    "re": "\\brevisión de código\\b",
+    "use": "code review"
+   },
+   {
+    "re": "\\bincidencias?\\b|\\bproblemas? de GitHub\\b",
+    "use": "issue"
+   },
+   {
+    "re": "\\bsub-?incidencias?\\b|\\bsubproblemas?\\b",
+    "use": "sub-issue"
+   },
+   {
+    "re": "\\bárbol(es)? de trabajo\\b",
+    "use": "worktree"
+   },
+   {
+    "re": "\\bescaneo de secretos\\b",
+    "use": "secret scanning"
+   },
+   {
+    "re": "\\bescaneo de código\\b",
+    "use": "code scanning"
+   },
+   {
+    "re": "\\bprotección (de|contra) (inserción|push)\\b",
+    "use": "push protection"
+   },
+   {
+    "re": "\\bconjuntos? de reglas\\b",
+    "use": "ruleset"
+   },
+   {
+    "re": "\\brama principal\\b",
+    "use": "rama main"
+   },
+   {
+    "re": "\\bconfirmaci(ón|ones)\\b",
+    "use": "commit"
+   },
+   {
+    "re": "\\bborrador(es)?\\b",
+    "use": "draft"
+   },
+   {
+    "re": "\\bregistros\\b",
+    "use": "logs"
+   },
+   {
+    "re": "\\bla aplicación (de )?GitHub Copilot\\b",
+    "use": "la GitHub Copilot app"
+   },
+   {
+    "re": "\\bGithub\\b",
+    "case": true,
+    "use": "GitHub"
+   }
+  ],
+  "pt": [
+   {
+    "re": "\\bsolicitaç(ão|ões) de (pull|pull request|mesclagem|incorporação|alteração)\\b",
+    "use": "pull request"
+   },
+   {
+    "re": "\\bmescl(ar|agem|ado|ada)\\b",
+    "use": "merge"
+   },
+   {
+    "re": "\\bfluxos? de trabalho\\b",
+    "use": "workflow"
+   },
+   {
+    "re": "\\bsubproblemas?\\b|\\bsubtarefas?\\b",
+    "use": "sub-issue"
+   },
+   {
+    "re": "\\bárvores? de trabalho\\b",
+    "use": "worktree"
+   },
+   {
+    "re": "\\b(verificação|varredura) de segredos\\b",
+    "use": "secret scanning"
+   },
+   {
+    "re": "\\bvarredura de código\\b",
+    "use": "code scanning"
+   },
+   {
+    "re": "\\bproteção (de|contra) push\\b",
+    "use": "push protection"
+   },
+   {
+    "re": "\\bconjuntos? de regras\\b",
+    "use": "ruleset"
+   },
+   {
+    "re": "\\bramo principal\\b|\\bbranch principal\\b",
+    "use": "branch main"
+   },
+   {
+    "re": "\\brascunhos?\\b",
+    "use": "draft"
+   },
+   {
+    "re": "\\bregistros\\b",
+    "use": "logs"
+   },
+   {
+    "re": "\\brevisão de código\\b",
+    "use": "code review"
+   },
+   {
+    "re": "\\b(o aplicativo|a aplicação) (do )?GitHub Copilot\\b",
+    "use": "o GitHub Copilot app"
+   },
+   {
+    "re": "\\bGithub\\b",
+    "case": true,
+    "use": "GitHub"
+   }
+  ],
+  "en": [
+   {
+    "re": "\\bGithub\\b",
+    "case": true,
+    "use": "GitHub"
+   },
+   {
+    "re": "(?<![@/\\w-])copilot\\b",
+    "case": true,
+    "use": "Copilot"
+   }
+  ]
+ }
+}

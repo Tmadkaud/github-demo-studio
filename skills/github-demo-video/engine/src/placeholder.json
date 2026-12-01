@@ -1,0 +1,10 @@
+{
+ "id": "placeholder",
+ "lang": "en",
+ "file": "placeholder.mp4",
+ "footer": "Render with tools/render.py (timeline passed as input props)",
+ "total": 90,
+ "scenes": [
+  {"type": "hook", "index": 0, "duration": 90, "kicker": "GITHUB DEMO", "title": "Placeholder", "tagline": "No timeline was passed", "pills": []}
+ ]
+}

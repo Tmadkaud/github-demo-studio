@@ -1,0 +1,37 @@
+{
+  "clip": "s5_board",
+  "steps": [
+    {
+      "wait": 8000,
+      "goto": "https://github.com/orgs/octodemo/projects/4574/views/1"
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "hover": "Show product stock levels and low-stock warnings",
+      "wait": 1800
+    },
+    {
+      "shot": "s5_sprint.png",
+      "click": "Sprint board",
+      "wait": 5000,
+      "exact": true
+    },
+    {
+      "shot": "s5_copilot_tasks.png",
+      "click": "Copilot tasks",
+      "wait": 5000,
+      "exact": true
+    },
+    {
+      "shot": "s5_filter_panier.png",
+      "wait": 6000,
+      "goto": "https://github.com/orgs/octodemo/projects/4574/views/1?filterQuery=panier"
+    },
+    {
+      "hover": "trois approches en parallèle",
+      "wait": 2500
+    }
+  ]
+}

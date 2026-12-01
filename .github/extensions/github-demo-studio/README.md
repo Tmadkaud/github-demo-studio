@@ -1,0 +1,53 @@
+# Studio démos GitHub (canvas `github-demo-studio`)
+
+Canvas utilisateur de la GitHub Copilot app pour produire, de façon répétable, des vidéos de démo GitHub (narrées ou
+sans voice-over) avec la skill `github-demo-video` (`~/.copilot/skills/github-demo-video`).
+
+## Onglets
+
+- **Nouvelle démo** : titre, scénario, public, langues (fr, en, es, pt) et voix, avec ou sans slides, avec ou sans
+  voice-over (ou les deux versions ; sans voice-over, les choix de voix sont masqués), palier de durée
+  (1, 3, 5, 15, 30 min, plus), environnements (présélection), notes. « Aperçu du prompt », « Enregistrer le brief »,
+  « Lancer la production » (nouvelle session de l'app, sans repository ou dans le repository d'un environnement, en
+  autopilot, interactif ou plan d'abord).
+  Démo de la GitHub Copilot app elle-même (environnement « app de bureau » `copilot-app`, présélectionné) : prise hors
+  navigateur.
+  - Un enregistreur automatique (`window_rec`, Edge dédié) filme la seule fenêtre de l'app, sans son ni personne dans
+    la boucle, pendant qu'une conversation de scène, un Project ou la session de production ouvre les vues avec les
+    outils de l'app.
+  - La case « J'autorise l'enregistrement automatique… » donne l'accord pour cet enregistrement ; sans elle, la
+    session demande.
+  - Computer Use refuse l'app : la session ne regarde pas ces images, et la production finit « à valider ».
+  - Ce que les outils de l'app ne savent pas ouvrir (menus, réglages) reste en tournage à deux.
+  - Procédure : `references/hors-navigateur.md` de la skill.
+- **Productions** : phase (dont « à valider » quand une séquence de l'app a été filmée sans être regardée), message et
+  progression lus dans `runs/<id>/status.json` (mis à jour par la session de production avec `tools/status.py`),
+  journal, vidéos produites, liens vers la session et les dossiers, reprise du brief.
+- **Environnements** : fiches (hôte, URL, compte, préfixe `gh`, contenu, droits, repository dans l'app, profil Edge de
+  tournage, présélection ; pour une app de bureau : fenêtre à enregistrer, identifiant, observation aveugle ou ouverte,
+  pilotage par les outils de l'app ou par Computer Use). Supprimer une fiche ne touche à rien sur GitHub. Une fiche
+  livrée avec le canvas (ex. `copilot-app`, 30/11/2026) n'est ajoutée qu'une fois (`seeded.json`) : supprimée, elle ne
+  revient pas.
+- **Lexique** : termes techniques gardés en anglais à l'écrit (lexique de la skill + ajouts personnels), avec leur
+  lecture par la voix de chaque langue (« Lecture fr / es / pt » : tel quel, réécriture, ou composé des réécritures
+  de ses mots). Test de prononciation à écouter : le terme dans une phrase entière, lu tel qu'écrit, réécrit
+  (la méthode des vidéos : même voix, même accent) et en bascule anglaise (méthode du 29/11, pour comparer), noté
+  par Azure (proximité anglaise sur 100, « compris » par la dictée de la langue). « Garder » enregistre la lecture
+  choisie dans le lexique personnel. Ajout d'un terme avec sa « Lecture en français ».
+
+## Données
+
+`~/.copilot/github-demo-studio/` : `environments.json`, `seeded.json`, `runs/<id>/` (brief, statut, projet complet,
+`takes/` pour les prises hors navigateur), `lexicon.user.json`,
+`pron/` (enregistrements des tests, supprimés après 24 h). Vidéos livrées dans `~/Downloads/<date>/<id>/`.
+
+## Actions (agent)
+
+`get_state`, `create_brief` (avec `launch` ; champ `voiceover` : `with`, `without`, `both` ; `desktop_consent`),
+`prefill_form`, `launch_run`, `update_run_status`, `upsert_environment` (`kind: "app"` : `window_title`, `app_id`,
+`observe`, `drive`), `add_term` (`say_fr`, `say_es`, `say_pt`), `focus`.
+
+## Sécurité
+
+Serveur local sur 127.0.0.1 avec jeton par démarrage ; seuls les liens https vers github.com / ghe.com, les liens
+`ghapp://sessions/…` et les dossiers sous `runs`, `Downloads` ou `pron` peuvent être ouverts.

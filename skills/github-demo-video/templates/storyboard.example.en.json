@@ -1,0 +1,66 @@
+{
+ "id": "S3",
+ "lang": "en",
+ "title": "The GitHub Copilot app",
+ "file": "EBC_Scenario3_CopilotApp_EN.mp4",
+ "footer": "Real demo on github.com · OctoCAT Supply demo repository (fictitious data) · Nov 26, 2026",
+ "scenes": [
+  {
+   "type": "hook",
+   "kicker": "SCENARIO 3 · THE GITHUB COPILOT APP",
+   "title": "A control center for your agents",
+   "tagline": "Sessions, canvases and MCP tools, connected to GitHub",
+   "pills": [
+    "GitHub Copilot app",
+    "Sessions",
+    "Canvas",
+    "MCP"
+   ],
+   "narration": "The GitHub Copilot app is a desktop application to start and follow agent sessions on your repositories. What you do there stays connected to GitHub: issues, pull requests and the team's tools."
+  },
+  {
+   "type": "clip",
+   "clip": "s3_task.mp4",
+   "kicker": "FROM THE APP TO GITHUB",
+   "headline": "An app session, visible on github.com",
+   "caption": "Session started from the app, found in the repository's Agents tab",
+   "narration": "This session was started from the app, on the developer's machine. Its thread also shows up in the repository's Agents tab: the prompt, the steps, and the resulting pull request."
+  },
+  {
+   "type": "clip",
+   "clip": "s5_artifacts.mp4",
+   "kicker": "FROM GITHUB TO THE APP",
+   "headline": "Open an issue in the app",
+   "caption": "One click, and the agent starts with the issue's context",
+   "narration": "The other way around, every issue offers to open in the app: the agent starts with the issue's context, in an isolated worktree."
+  },
+  {
+   "type": "clip",
+   "clip": "s3_canvas.mp4",
+   "kicker": "CANVASES",
+   "headline": "A custom interface, defined in the repository",
+   "caption": "The repository's “Demo Launcher” canvas, shown outside the app for this video",
+   "narration": "A canvas is an interface panel the agent opens next to the conversation. This one is defined in the repository itself: a launcher that prepares three demo tasks. For this video, it is shown outside the app."
+  },
+  {
+   "type": "clip",
+   "clip": "s3_mcp.mp4",
+   "kicker": "TOOLS",
+   "headline": "MCP tools versioned with the code",
+   "caption": "Five MCP servers declared in .mcp.json",
+   "narration": "The agent's tools can be declared in the repository, in the MCP format: a Playwright browser, the GitHub MCP server, Azure, and the agentic workflows tool. They are versioned and reviewed like the code."
+  },
+  {
+   "type": "outro",
+   "kicker": "QUESTION FOR THE CUSTOMER",
+   "title": "Which tools can your agents call?",
+   "tagline": "And who approves a new connector?",
+   "pills": [
+    "GitHub Copilot app",
+    "Canvas",
+    "MCP"
+   ],
+   "narration": "A question for you: which tools are your agents allowed to call, and who approves adding a new connector?"
+  }
+ ]
+}

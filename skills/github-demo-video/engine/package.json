@@ -1,0 +1,15 @@
+{
+  "name": "github-demo-video-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion engine of the github-demo-video skill (timelines passed as input props).",
+  "type": "commonjs",
+  "dependencies": {
+    "@remotion/bundler": "4.0.545",
+    "@remotion/cli": "4.0.545",
+    "@remotion/renderer": "4.0.545",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.545"
+  }
+}

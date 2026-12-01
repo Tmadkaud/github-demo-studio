@@ -1,0 +1,83 @@
+{
+ "_doc": "Automatic take outside the browser (references/hors-navigateur.md). One file per take: takes/<take>.json. Recorder window_rec (desktop_take.py recwait/stop fill marks and recording), then desktop_take.py cut. steps: {scene, label, match: {tool, args}} matched in order in the stage conversation's events.jsonl (args: a string is a case-insensitive substring), or {scene, label, mark}; scene null = boundary only. Step options: storyboard (one take for several videos), at: \"start\" (anchor on the start of a long call), lead, tail, max (seconds kept, default 14), speed (1 to 2.5, playback rate kept in the version without voice-over). stage.session_id \"self\" = takes driven by the producing conversation. langs: languages whose edits come from this take (default [lang]).",
+ "take": "app_fr",
+ "lang": "fr",
+ "langs": [
+  "fr"
+ ],
+ "clip": "app_fr.mp4",
+ "storyboard": "S1",
+ "observe": "blind",
+ "window": "GitHub Copilot",
+ "stage": {
+  "name": "Démo : pull requests et issues",
+  "model": "claude-sonnet-5.5",
+  "reasoning_effort": "low",
+  "mode": "interactive",
+  "prompt": "Fais-moi une visite guidée, en lecture seule, de mes pull requests et issues sur octodemo/octocat_supply-symmetrical-bassoon :\n1. les pull requests ouvertes, dans un onglet « Ouvertes » ;\n2. les issues ouvertes, dans un onglet « Ouvertes » ;\n3. le détail de la pull request #69 ;\n4. le détail de l'issue #59.\nUne étape à la fois : ouvre la vue, explique en une phrase à quoi elle sert, laisse-la affichée une dizaine de secondes, puis passe à la suivante. Ne modifie rien."
+ },
+ "steps": [
+  {
+   "scene": 1,
+   "label": "Prompt reçu",
+   "mark": "shown"
+  },
+  {
+   "scene": 1,
+   "label": "Pull requests ouvertes",
+   "match": {
+    "tool": "navigate_to_my_work",
+    "args": {
+     "item_type": "pr"
+    }
+   }
+  },
+  {
+   "scene": 2,
+   "label": "Issues ouvertes",
+   "match": {
+    "tool": "navigate_to_my_work",
+    "args": {
+     "item_type": "issue"
+    }
+   }
+  },
+  {
+   "scene": 3,
+   "label": "Pull request #69",
+   "match": {
+    "tool": "navigate_to_github_item",
+    "args": {
+     "number": 69
+    }
+   }
+  },
+  {
+   "scene": 4,
+   "label": "Nouvelle session (début de l'appel)",
+   "match": {
+    "tool": "create_session"
+   },
+   "at": "start",
+   "speed": 1.5
+  },
+  {
+   "scene": 5,
+   "label": "La session au travail",
+   "match": {
+    "tool": "navigate_to"
+   },
+   "max": 30,
+   "speed": 2.0
+  },
+  {
+   "scene": null,
+   "label": "Retour à la conversation",
+   "mark": "back"
+  }
+ ],
+ "lead": 0.4,
+ "tail": 0.2,
+ "stop_latency": 0.0,
+ "marks": {}
+}
