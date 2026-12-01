@@ -11,14 +11,12 @@
 // MediaRecorder start event fires ~0.65 s after the first frame).
 // The recorder page shows no preview and this script takes no screenshot: usable for an app the agent must not look
 // at (GitHub Copilot app, references/hors-navigateur.md). Its window is minimized once the recording runs.
-import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { chromium } from "./playwright.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const require = createRequire(path.join(HERE, "package.json"));
-const { chromium } = require("playwright");
 
 const arg = (name, def) => { const i = process.argv.indexOf("--" + name); return i > 0 ? process.argv[i + 1] : def; };
 const WINDOW = arg("window");

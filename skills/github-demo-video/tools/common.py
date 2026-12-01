@@ -26,7 +26,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
 CACHE = os.environ.get("GITHUB_DEMO_ENGINE_HOME") or os.path.join(
     os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "github-demo-studio")
-ENGINE = os.path.join(CACHE, "engine")
+ENGINE_HOME = os.path.join(CACHE, "engine")  # shared install of the engine dependencies (tools/setup.ps1)
+# Engine sources of *this* checkout, rendered with the shared node_modules: sessions working on different
+# branches (worktrees) render at the same time without overwriting each other's sources.
+ENGINE = os.path.join(CACHE, "engines", hashlib.sha1(os.path.normcase(os.path.realpath(SKILL)).encode("utf-8")).hexdigest()[:12])
 DATA_ROOT = os.environ.get("GITHUB_DEMO_STUDIO_HOME") or os.path.join(os.path.expanduser("~"), ".copilot", "github-demo-studio")
 RUNS = os.path.join(DATA_ROOT, "runs")
 FPS = 30
@@ -82,7 +85,7 @@ def now_iso():
 
 
 def ffprobe_exe():
-    p = os.path.join(ENGINE, "node_modules", "@remotion", "compositor-win32-x64-msvc", "ffprobe.exe")
+    p = os.path.join(ENGINE_HOME, "node_modules", "@remotion", "compositor-win32-x64-msvc", "ffprobe.exe")
     if os.path.exists(p):
         return p
     w = shutil.which("ffprobe")
@@ -139,8 +142,20 @@ def sync_tree(src, dst, skip=("node_modules",)):
 
 
 def sync_engine():
-    if not os.path.isdir(os.path.join(ENGINE, "node_modules")):
-        raise SystemExit("Engine not installed in %s: run tools/setup.ps1" % ENGINE)
+    """Copies this checkout's engine sources to ENGINE and links ENGINE/node_modules to the shared install."""
+    shared = os.path.join(ENGINE_HOME, "node_modules")
+    if not os.path.isdir(shared):
+        raise SystemExit("Engine not installed in %s: run tools/setup.ps1" % ENGINE_HOME)
+    os.makedirs(ENGINE, exist_ok=True)
+    link = os.path.join(ENGINE, "node_modules")
+    if not os.path.exists(link):
+        r = subprocess.run(["cmd", "/c", "mklink", "/J", link, shared], capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit("cannot link %s to %s: %s" % (link, shared, (r.stderr or r.stdout).strip()))
+    mine, theirs = os.path.join(SKILL, "engine", "package.json"), os.path.join(ENGINE_HOME, "package.json")
+    if os.path.exists(theirs) and not filecmp.cmp(mine, theirs, shallow=False):
+        print("warning: engine/package.json of this checkout differs from the shared install (%s): "
+              "dependencies may not match; run tools/setup.ps1 from this checkout if they changed" % ENGINE_HOME)
     return sync_tree(os.path.join(SKILL, "engine"), ENGINE)
 
 

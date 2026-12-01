@@ -2,7 +2,7 @@
 // No credential is ever typed by this script: it only waits until a GitHub session exists.
 //   node login.mjs <profile-dir> <start-url> [status-file]
 // Example: node login.mjs %LOCALAPPDATA%\github-demo-studio\profiles\aniakea-eu https://aniakea-eu.ghe.com/ status.log
-import { chromium } from 'playwright';
+import { chromium } from './playwright.mjs';
 import fs from 'node:fs';
 
 const [, , PROFILE, URL, STATUS] = process.argv;

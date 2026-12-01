@@ -16,7 +16,7 @@ Two kinds of apps (environment "observe" field, references/hors-navigateur.md):
   python desktop_take.py status  <project>
 
 Recorder (default since 01/12/2026, no human in the loop): capture/window_rec.mjs, run in the background
-  node %LOCALAPPDATA%\\github-demo-studio\\capture\\window_rec.mjs --window "GitHub Copilot" --out <project>\\takes --name <take>
+  node <skill>\\capture\\window_rec.mjs --window "GitHub Copilot" --out <project>\\takes --name <take>
   then recwait (waits for "recording" and checks that the captured window handle is the one of that exact title:
   stops the recording and exits 3 otherwise), the scene, then stop (creates <take>.stop, waits for the file) and
   collect (reads <take>.rec.json: file, rec_start/rec_stop marks, stop_latency 0).

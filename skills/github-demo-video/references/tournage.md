@@ -13,7 +13,7 @@ actionnée ni observée par l'agent :
 ## Profils et connexion
 
 - Un profil par environnement / compte : `%LOCALAPPDATA%\github-demo-studio\profiles\<edge_profile>`.
-- Première fois : `node %LOCALAPPDATA%\github-demo-studio\capture\login.mjs <profil> <url de l'hôte> <status.log>` ouvre
+- Première fois : `node <skill>\capture\login.mjs <profil> <url de l'hôte> <status.log>` ouvre
   une fenêtre Edge visible ; **l'utilisateur se connecte lui-même** (SSO, MFA…). Le script attend la session
   (45 min max) puis se ferme. Si personne n'est là (autopilot de nuit), noter le blocage et filmer le reste.
 - Profils qui contiennent une session : à supprimer quand Thierry le demande (le signaler dans le compte rendu).
@@ -34,12 +34,13 @@ l'enregistrement. Une cible absente est ignorée (8 s) sauf `"required": true`.
 
 ```powershell
 $env:GDS_PROJECT = "<projet>"; $env:GDS_ENV = "bassoon"; $env:GDS_HOST = "github.com"
-node "$env:LOCALAPPDATA\github-demo-studio\capture\tour.mjs" "<projet>\tours\s1_trigger.json"
+node "<skill>\capture\tour.mjs" "<projet>\tours\s1_trigger.json"
 ```
 
 Pour un script sur mesure (saisie, attente d'un état…), importer `capture.mjs` (`openBrowser`, `record`,
-`clickVisibly`, `typeVisibly`, `smoothScrollTo`, `scrollToLocator`, `shot`) depuis un `.mjs` placé dans
-`%LOCALAPPDATA%\github-demo-studio\capture\`.
+`clickVisibly`, `typeVisibly`, `smoothScrollTo`, `scrollToLocator`, `shot`) par son chemin absolu
+(`<skill>\capture\capture.mjs`) depuis un `.mjs` placé dans le projet ; Playwright vient de l'installation partagée
+(`capture/playwright.mjs`).
 
 ## Ce qu'il ne faut jamais filmer
 

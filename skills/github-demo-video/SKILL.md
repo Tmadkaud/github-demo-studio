@@ -18,10 +18,13 @@ description: >-
 Chaîne complète « scénario → vidéo narrée » pour Thierry Madkaud (SE GitHub, FSI & secteur public, France).
 Le canvas **Studio démos GitHub** (`github-demo-studio`) écrit le brief et lance une session qui suit cette skill.
 
-- Skill : `~/.copilot/skills/github-demo-video` (`<skill>` ci-dessous) : `tools/` (Python), `engine/` (Remotion),
-  `capture/` (Playwright), `lexicon/`, `references/`, `templates/`.
-- Runtime : `%LOCALAPPDATA%\github-demo-studio\` (`engine`, `capture`, `profiles\<env>` = profils Edge connectés).
-  Installation ou réparation : `pwsh -File <skill>\tools\setup.ps1`.
+- Skill : ce dossier (`<skill>` ci-dessous ; installé dans `~/.copilot/skills/github-demo-video`, lien vers le clone
+  principal du repository `github-demo-studio`) : `tools/` (Python), `engine/` (Remotion), `capture/` (Playwright),
+  `lexicon/`, `references/`, `templates/`.
+- Runtime : `%LOCALAPPDATA%\github-demo-studio\` (`engine` et `capture` = dépendances partagées, `engines\<id>` =
+  moteur de chaque checkout, `profiles\<env>` = profils Edge connectés). Installation ou réparation :
+  `pwsh -File <skill>\tools\setup.ps1`. Chaque checkout (worktree d'une session) rend avec son propre moteur et lance
+  ses propres scripts de capture : des sessions en parallèle ne se gênent pas.
 - Données : `~/.copilot/github-demo-studio/` (`environments.json`, `lexicon.user.json`, `runs\<id>\` = un projet par brief).
 
 ## Règles non négociables
@@ -75,7 +78,7 @@ Tenir `status.json` à jour à chaque étape (le canvas l'affiche) :
    (`gh` : compte et `GH_HOST` de la fiche environnement ; sessions de la GitHub Copilot app via `create_session`).
    Garder les preuves (URL, durées lues dans les timelines, crédits lus dans `events.jsonl`) dans `plan.md`.
 4. **Tournage** (`tournage`) : un `tours\<clip>.json` par séquence, puis
-   `node %LOCALAPPDATA%\github-demo-studio\capture\tour.mjs <tour.json>` avec `GDS_PROJECT`, `GDS_ENV`, `GDS_HOST`.
+   `node <skill>\capture\tour.mjs <tour.json>` avec `GDS_PROJECT`, `GDS_ENV`, `GDS_HOST`.
    Contrôler avec `sheets.py` (planches) et `ocr.py` (UI interne). Détails : [references/tournage.md](references/tournage.md).
    **Séquences dans la GitHub Copilot app** (environnement `kind: "app"`) : prise automatique hors navigateur, sans
    personne dans la boucle (PC déverrouillé) :
@@ -125,7 +128,7 @@ Tenir `status.json` à jour à chaque étape (le canvas l'affiche) :
 | Timelines seules (rapport d'ajustement) | `python <skill>\tools\build.py <projet> [--voiceover without]` |
 | Planche de contact d'un clip | `python <skill>\tools\sheets.py <projet> sheet s1_trigger.mp4 --start 0 --end 30` |
 | Importer un enregistrement de Thierry (GitHub Copilot app) | `python <skill>\tools\import_recording.py <projet> <fichier.mp4> --name app_x.mp4 [--crop x,y,w,h]` |
-| Prise automatique hors navigateur : enregistreur (shell async) | `node %LOCALAPPDATA%\github-demo-studio\capture\window_rec.mjs --window "GitHub Copilot" --out <projet>\takes --name <take> --max 900` |
+| Prise automatique hors navigateur : enregistreur (shell async) | `node <skill>\capture\window_rec.mjs --window "GitHub Copilot" --out <projet>\takes --name <take> --max 900` |
 | Vérifier le démarrage et la fenêtre enregistrée | `python <skill>\tools\desktop_take.py recwait <projet> <take>` |
 | Arrêter l'enregistreur et ranger la prise | `python <skill>\tools\desktop_take.py stop <projet> <take>` |
 | Marques (prise sans `window_rec`) | `python <skill>\tools\desktop_take.py mark <projet> <take> rec_start\|stage\|shown\|back\|rec_stop [--t <Date.now()>] [--value <id>]` |

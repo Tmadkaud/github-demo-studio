@@ -76,7 +76,7 @@ La fiche `copilot-app` (GitHub Copilot app, `blind`, `native-tools`, `window_rec
 
 ```powershell
 # 1. Enregistreur : shell PowerShell async attaché (pas detach : un processus détaché peut être tué)
-node $env:LOCALAPPDATA\github-demo-studio\capture\window_rec.mjs --window "GitHub Copilot" --out <projet>\takes --name <take> --max 900
+node <skill>\capture\window_rec.mjs --window "GitHub Copilot" --out <projet>\takes --name <take> --max 900
 # 2. Démarrage et fenêtre vérifiés (code 3 : mauvaise fenêtre, enregistrement arrêté)
 python <skill>\tools\desktop_take.py recwait <projet> <take>
 ```

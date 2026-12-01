@@ -9,7 +9,7 @@
 //   GDS_FFMPEG   ffmpeg.exe (default: the Remotion engine's ffmpeg)
 // Recording: viewport 1440x900 at DPR 4/3 -> 1920x1200 frames (16:10), dark theme, en-US UI.
 // GitHub staff/internal UI is always hidden (staff bar, footer, "Staff" badges): never film internal UI.
-import { chromium } from 'playwright';
+import { chromium } from './playwright.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';

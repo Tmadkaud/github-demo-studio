@@ -1,7 +1,8 @@
 # Installs (or refreshes) the runtime of the github-demo-video skill.
 #   pwsh -File setup.ps1 [-Force] [-SkipCapture]
-# Engine (Remotion) and capture (Playwright) go to %LOCALAPPDATA%\github-demo-studio
-# (override: $env:GITHUB_DEMO_ENGINE_HOME). Nothing is written in the skill folder.
+# Engine (Remotion) and capture (Playwright) dependencies go to %LOCALAPPDATA%\github-demo-studio
+# (override: $env:GITHUB_DEMO_ENGINE_HOME). Nothing is written in the skill folder. Each checkout then
+# renders from engines\<checkout> (tools/common.py) and runs its own capture scripts (capture/playwright.mjs).
 param([switch]$Force, [switch]$SkipCapture)
 $ErrorActionPreference = 'Stop'
 $skill = Split-Path -Parent $PSScriptRoot
@@ -30,7 +31,7 @@ try { npx remotion browser ensure | Out-Null } finally { Pop-Location }
 
 # 2. Capture (Playwright drives the installed Microsoft Edge: no browser download).
 if (-not $SkipCapture) {
-    robocopy (Join-Path $skill 'capture') $capture *.mjs package.json /NFL /NDL /NJH /NJS /NP | Out-Null
+    robocopy (Join-Path $skill 'capture') $capture *.mjs *.html package.json /NFL /NDL /NJH /NJS /NP | Out-Null
     Install-Npm $capture 'capture'
 }
 

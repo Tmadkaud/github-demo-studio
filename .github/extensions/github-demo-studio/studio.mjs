@@ -4,9 +4,10 @@
 // The production itself is done by the github-demo-video skill in another app session.
 import { readFile, writeFile, mkdir, rename, readdir, stat, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { join, resolve, sep } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 export const HOME = homedir();
 export const COPILOT_HOME = process.env.COPILOT_HOME || join(HOME, ".copilot");
@@ -15,7 +16,10 @@ export const RUNS = join(DATA_ROOT, "runs");
 export const ENV_FILE = join(DATA_ROOT, "environments.json");
 export const USER_LEXICON = join(DATA_ROOT, "lexicon.user.json");
 export const PRON_DIR = join(DATA_ROOT, "pron");
-export const SKILL = join(COPILOT_HOME, "skills", "github-demo-video");
+// Skill of the same checkout as this canvas (repository: .github/extensions/<canvas> -> skills/github-demo-video),
+// so that a session on a branch uses that branch's skill; otherwise the installed personal skill.
+const CHECKOUT_SKILL = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "skills", "github-demo-video");
+export const SKILL = existsSync(join(CHECKOUT_SKILL, "SKILL.md")) ? CHECKOUT_SKILL : join(COPILOT_HOME, "skills", "github-demo-video");
 export const LEXICON = join(SKILL, "lexicon", "lexicon.json");
 export const DOWNLOADS = join(HOME, "Downloads");
 
@@ -477,7 +481,7 @@ export function kickoffPrompt(brief, dir) {
     ];
     const langs = brief.languages.map((l) => `${l} (${brief.voices?.[l] || "voix par défaut"}${l === "pt" && brief.locales?.pt ? `, ${brief.locales.pt}` : ""})`).join(", ");
     return [
-        "Utilise la skill github-demo-video pour produire la démo vidéo décrite par ce brief, de bout en bout.",
+        `Utilise la skill github-demo-video pour produire la démo vidéo décrite par ce brief, de bout en bout. Skill : ${join(SKILL, "SKILL.md")} (lis-le en entier et suis-le ; outils dans ${tools}).`,
         "",
         `Brief : ${join(dir, "brief.json")} (lis-le en entier).`,
         `Projet : ${dir}. Commence par : python "${join(tools, "new_project.py")}" --brief "${join(dir, "brief.json")}" (idempotent).`,

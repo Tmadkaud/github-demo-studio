@@ -1,7 +1,9 @@
 # Studio démos GitHub (canvas `github-demo-studio`)
 
-Canvas utilisateur de la GitHub Copilot app pour produire, de façon répétable, des vidéos de démo GitHub (narrées ou
-sans voice-over) avec la skill `github-demo-video` (`~/.copilot/skills/github-demo-video`).
+Canvas de la GitHub Copilot app pour produire, de façon répétable, des vidéos de démo GitHub (narrées ou
+sans voice-over) avec la skill `github-demo-video` : celle du même checkout (`skills/github-demo-video` du repository
+`github-demo-studio`), sinon `~/.copilot/skills/github-demo-video`. Dans une session ouverte sur le repository, l'app
+charge le canvas de cette branche (`.github/extensions/`), qui remplace alors le canvas installé.
 
 ## Onglets
 
