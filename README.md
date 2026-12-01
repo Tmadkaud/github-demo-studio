@@ -1,0 +1,74 @@
+# Studio démos GitHub
+
+Produire des vidéos de démo GitHub, narrées ou sans voice-over, en français, anglais, espagnol ou portugais, à
+partir d'un scénario et de façon répétable :
+- brief dans un canvas de la GitHub Copilot app ;
+- actions réelles sur GitHub et dans l'app ;
+- tournage automatique : github.com en headless, la fenêtre de l'app avec `window_rec` ;
+- storyboard, voice-over Azure Speech avec lexique technique (termes techniques en anglais), montage Remotion ;
+- contrôle qualité (durées, audio, OCR de l'UI interne) et livraison datée dans Téléchargements.
+
+## Contenu
+
+| Chemin | Rôle |
+|---|---|
+| `skills/github-demo-video/` | La skill : `SKILL.md` (déroulé), `tools/` (Python), `engine/` (Remotion), `capture/` (Playwright, `window_rec`), `lexicon/`, `references/`, `templates/` |
+| `.github/extensions/github-demo-studio/` | Le canvas « Studio démos GitHub » (brief, lancement, productions, environnements, lexique) |
+| `.github/copilot-instructions.md` | Règles pour les agents qui travaillent sur ce repository |
+| `dev/` | `check.py` (contrôles statiques), `ui_test.mjs` (test du canvas) |
+| `install.ps1` | Installation dans `~/.copilot` |
+
+## Installation (Windows)
+
+Prérequis : GitHub Copilot app, Git, Node.js 20+, Python 3.10+, Microsoft Edge, Azure CLI connecté (`az login`) pour
+la voix.
+
+```powershell
+git clone https://github.com/Tmadkaud/github-demo-studio.git
+cd github-demo-studio
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
+
+- `~/.copilot/skills/github-demo-video` et `~/.copilot/extensions/github-demo-studio` deviennent des liens
+  (junctions) vers ce clone ; les dossiers existants sont d'abord déplacés dans
+  `~/.copilot/github-demo-studio/backups/<date-heure>/`. `-Mode copy` fait des copies à la place.
+- `tools/setup.ps1` installe le runtime dans `%LOCALAPPDATA%\github-demo-studio` : moteur Remotion, Playwright,
+  paquets Python (`-NoSetup` pour sauter cette étape).
+- Dans l'app, recharger les extensions (ou redémarrer l'app) : le canvas « Studio démos GitHub » apparaît.
+
+Mise à jour : `git pull` dans ce clone (mode lien) ; en mode copie, relancer `install.ps1`.
+
+## Utilisation
+
+Ouvrir le canvas « Studio démos GitHub », remplir le brief, puis « Lancer la production ». Une session de l'app suit
+la skill, met à jour l'onglet Productions et publie les vidéos dans `~/Downloads/<date>/<id>/`.
+
+## Travailler à plusieurs sessions en parallèle
+
+- Une session de l'app sur ce repository = un worktree = une branche.
+- Dans cette session, l'app charge le canvas de la branche (`.github/extensions/`, qui remplace le canvas installé),
+  et ce canvas utilise la skill de la même branche.
+- Chaque checkout lance ses propres outils et scripts de capture, et rend avec son propre moteur
+  (`%LOCALAPPDATA%\github-demo-studio\engines\<id>`) : deux branches ne se mélangent pas.
+- Partagé entre toutes les sessions : les données (`~/.copilot/github-demo-studio`) et les dépendances installées.
+- La version utilisée par les productions est celle du clone principal (branche `main`).
+- Avant une pull request : `python dev/check.py` ; canvas modifié : `node dev/ui_test.mjs <url du canvas>`.
+  Détails : `.github/copilot-instructions.md`.
+
+## Données (hors repository)
+
+- `~/.copilot/github-demo-studio/` : `environments.json`, runs (un dossier par brief), lexique personnel
+  (`lexicon.user.json`), sauvegardes de l'installation.
+- `%LOCALAPPDATA%\github-demo-studio\` : dépendances, moteurs par checkout, profils Edge connectés.
+- Vidéos livrées : `~/Downloads/<date>/<id>/`.
+
+## Limites connues
+
+- Windows seulement (junctions, `window_rec`, chemins `%LOCALAPPDATA%`).
+- Environnements livrés avec le canvas (`studio.mjs`) : ceux de Thierry (repository bassoon, GitHub Copilot app) ;
+  un autre contributeur les adapte dans l'onglet Environnements.
+- Voix : ressource Azure Speech de Thierry par défaut (`AZURE_SPEECH_ENDPOINT` pour une autre), avec `az login`.
+- Remotion : gratuit pour un particulier ou une entreprise de 3 personnes au plus ; au-delà, une Company License est
+  exigée (remotion.dev/pricing, consulté le 01/12/2026). À clarifier pour un usage chez GitHub / Microsoft.
+- Versions espagnole et portugaise : relecture par un locuteur natif avant une diffusion externe.
+- Polices Mona Sans : SIL Open Font License 1.1 (`skills/github-demo-video/engine/public/fonts/OFL.txt`).
