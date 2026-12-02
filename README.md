@@ -46,10 +46,14 @@ du clone principal quand elle crée une session sur le repository (« merge orig
 Ouvrir le canvas « Studio démos GitHub », remplir le brief, puis « Lancer la production ». Une session de l'app suit
 la skill, met à jour l'onglet Productions et publie les vidéos dans `~/Downloads/<date>/<id>/`.
 
-- Le canvas crée la session de production lui-même quand l'app le lui permet. Sinon (cas d'une conversation inactive :
-  « Tool 'create_session' does not exist. », 02/12/2026), il confie la création à l'agent de la conversation où il est
-  ouvert : le message « Studio démos GitHub : création de la session de production… » y apparaît, puis le lien de la
-  session s'affiche dans Productions.
+- Le canvas crée la session de production lui-même quand l'app le lui permet, c'est-à-dire quand la conversation a
+  déjà eu un échange depuis sa reprise. Sinon (canvas ouvert depuis le menu dans une conversation reprise, avant tout
+  message : « Tool 'create_session' does not exist. », 02/12/2026), il confie la création à l'agent de la conversation
+  où il est ouvert : le message « Studio démos GitHub : création de la session de production… » y apparaît, puis le
+  lien de la session s'affiche dans Productions.
+- Dans une nouvelle session, les extensions, donc les canvas, ne démarrent qu'à la fin du premier échange : demander
+  « ouvre le canvas » dans le premier message échoue (constaté deux fois le 02/12/2026). L'ouvrir au message suivant,
+  ou depuis le menu des canvas.
 - La session de production reçoit le prompt complet, ou un prompt court qui renvoie au fichier `kickoff.md` du run.
 - La session de production apparaît sous la conversation qui l'a lancée : archiver cette conversation pendant la
   production l'arrête.

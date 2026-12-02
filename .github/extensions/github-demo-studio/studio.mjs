@@ -617,9 +617,9 @@ export async function launchRun(session, id, { where = "chat", model = "", mode 
             refused = String(err?.message ?? err);
         }
     }
-    // 2. Through the agent of the canvas's conversation. The app offers its tools (create_session…) to that agent during
-    // its turns, not to the canvas: in an idle conversation the direct call fails with « Tool 'create_session' does not
-    // exist. » (02/12/2026).
+    // 2. Through the agent of the canvas's conversation. The app offers its tools (create_session…) to the canvas only
+    // once the conversation has had a turn since it was (re)started: in a resumed conversation, a canvas opened from the
+    // app's menu before any message gets « Tool 'create_session' does not exist. » (02/12/2026).
     if (typeof session?.send !== "function") {
         await updateStatus(id, { phase: "bloqué", message: `Création de session impossible : ${refused}` });
         throw new StudioError("create_failed", `Création de session impossible : ${refused}`);

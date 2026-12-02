@@ -25,6 +25,8 @@ Ce repository contient le « Studio démos GitHub » de Thierry Madkaud (SE GitH
   utilise la skill du même checkout pour le lexique et le test de prononciation.
 - Les productions lancées par un canvas utilisent toujours la skill installée. Pour tester une branche de la skill,
   lancer les outils depuis le checkout : `python skills/github-demo-video/tools/<outil>.py`, sur une copie de run.
+- Dans une nouvelle session, les extensions ne démarrent qu'à la fin du premier échange : un `open_canvas` du premier
+  tour répond « Canvas … is not registered ». Répondre, puis ouvrir le canvas au message suivant.
 - Chaque checkout rend avec son propre moteur (`%LOCALAPPDATA%\github-demo-studio\engines\<id>`, rempli par
   `render.py`) et lance ses scripts de capture depuis `skills/github-demo-video/capture/`. Un dossier `engines\<id>`
   contient un lien (junction) vers les dépendances partagées : ne le supprimer qu'avec `cmd /c rmdir /s /q`.
