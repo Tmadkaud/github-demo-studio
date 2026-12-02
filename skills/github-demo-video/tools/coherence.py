@@ -4,7 +4,7 @@
   python coherence.py lint <project> [--stage plan|storyboard|final] [--json]
   python coherence.py table <project> [--write]
   python coherence.py frames <project> [--scenes ID ...] [--lang en fr] [--step 2] [--dry-run]
-  python coherence.py verdict <project> <scene id> ok|ko [--note "..."] [--by agent|thierry]
+  python coherence.py verdict <project> <scene id> ok|ko [--note "..."] [--by agent|user]
   python coherence.py verdict <project> --list
 
 coherence.json (project root) is written at the framing stage (cadrage), before any real action
@@ -69,13 +69,13 @@ STATUS_ALIASES = {"ga": "GA", "generally available": "GA", "general availability
 CLAIM_KINDS = ("feature", "run", "figure", "context")
 CLAIM_STATUS = ("planned", "verified", "rejected")
 DEVIATION_KINDS = ("staging", "action", "omission", "substitution")
-APPROVALS = ("brief", "thierry", "autopilot", "pending")
+APPROVALS = ("brief", "user", "thierry", "autopilot", "pending")  # "thierry": former name of "user", still read
 ACTION_STATES = ("planned", "done", "reverted")
 PITCH = ("problem", "capability", "proof", "value", "question")
 SCENE_TYPES = ("hook", "clip", "text", "data", "outro")
 SLIDES = {"hook", "text", "data", "outro"}
 STEP_KINDS = ("show", "context")
-ORIGINS = ("brief", "deduced", "thierry", "narrative")
+ORIGINS = ("brief", "deduced", "user", "thierry", "narrative")  # "thierry": former name of "user", still read
 DISCLOSE_WHERE = ("footer", "caption", "headline", "narration", "any")
 TEXT_FIELDS = ("kicker", "title", "headline", "tagline", "caption", "footnote")
 SCENE_KEYS = ("type", "clip", "narration") + TEXT_FIELDS
@@ -90,9 +90,9 @@ PITCH_FR = {"problem": "problème", "capability": "capacité", "proof": "preuve"
 KIND_FR = {"staging": "mise en scène", "action": "action forte", "omission": "omission", "substitution": "substitution"}
 CLAIM_KIND_FR = {"feature": "feature", "run": "fait de la démo", "figure": "chiffre", "context": "contexte"}
 CLAIM_STATUS_FR = {"planned": "prévue", "verified": "vérifiée", "rejected": "rejetée"}
-APPROVAL_FR = {"brief": "demandé dans le brief", "thierry": "validé par Thierry", "autopilot": "décidé en autopilot",
-               "pending": "à valider par Thierry"}
-ORIGIN_FR = {"brief": "brief", "deduced": "déduit du scénario", "thierry": "Thierry", "narrative": "sources de Thierry"}
+APPROVAL_FR = {"brief": "demandé dans le brief", "user": "validé par l'utilisateur", "thierry": "validé par l'utilisateur", "autopilot": "décidé en autopilot",
+               "pending": "à valider par l'utilisateur"}
+ORIGIN_FR = {"brief": "brief", "deduced": "déduit du scénario", "user": "utilisateur", "thierry": "utilisateur", "narrative": "sources de l'utilisateur"}
 
 _QUOTES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u02bc": "'", "\u00b4": "'", "`": "'", "\u201c": '"', "\u201d": '"',
                          "\u00ab": '"', "\u00bb": '"'})
@@ -456,7 +456,7 @@ def lint_plan(sheet, brief, rep, langs):
     if not field_text(sheet.get("audience")):
         rep.err("public (audience) vide")
     if not field_text(sheet.get("key_message")):
-        rep.err("message clé (key_message) vide : le déduire du scénario (origin « deduced ») ou le demander à Thierry")
+        rep.err("message clé (key_message) vide : le déduire du scénario (origin « deduced ») ou le demander à l'utilisateur")
     for name in ("audience", "key_message"):
         o = field_origin(sheet.get(name))
         if o and o not in ORIGINS:
@@ -559,7 +559,7 @@ def lint_plan(sheet, brief, rep, langs):
             rep.err(f"écart {did} : décision « {approval} » (attendu : {', '.join(APPROVALS)})")
         elif approval == "pending":
             (rep.err if later else rep.warn)(
-                f"écart {did} ({KIND_FR[kind]}) à valider par Thierry (mode plan) ; en autopilot : approval « autopilot », à signaler")
+                f"écart {did} ({KIND_FR[kind]}) à valider par l'utilisateur (mode plan) ; en autopilot : approval « autopilot », à signaler")
         disclose = d.get("disclose") or {}
         texts = disclose.get("text") or {}
         if kind == "staging":
@@ -1345,7 +1345,7 @@ def cmd_verdict(root, pid=None, verdict=None, note="", by="agent", list_only=Fal
             raise SystemExit(f"{pid} : textes attendus absents de l'OCR ({', '.join(missing)}) : verdict ok seulement avec --note "
                              "(pourquoi la preuve est quand même visible à l'image)")
         if e.get("blind") and not note:
-            raise SystemExit(f"{pid} : prise aveugle : --note obligatoire (ce que les logs confirment, ce qui reste à valider par Thierry)")
+            raise SystemExit(f"{pid} : prise aveugle : --note obligatoire (ce que les logs confirment, ce qui reste à valider par l'utilisateur)")
     elif not note:
         raise SystemExit("--note obligatoire pour un verdict ko (ce qui ne va pas)")
     review[pid] = {"verdict": verdict, "note": note or "", "by": by, "at": now_iso(), "fp": fp,
@@ -1419,7 +1419,7 @@ def main(argv=None):
     s.add_argument("scene", nargs="?")
     s.add_argument("verdict", nargs="?", choices=["ok", "ko"])
     s.add_argument("--note", default="")
-    s.add_argument("--by", default="agent", choices=["agent", "thierry"])
+    s.add_argument("--by", default="agent", choices=["agent", "user", "thierry"])
     s.add_argument("--list", action="store_true")
     a = ap.parse_args(argv)
     root = os.path.abspath(a.project)
