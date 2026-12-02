@@ -8,7 +8,8 @@
 - every *.json file parses;
 - every *.py file compiles (bytecode written to a temporary folder);
 - every *.mjs / *.js file passes `node --check`;
-- the storyboard templates pass `lexicon.py lint` (technical terms written in English).
+- the storyboard templates pass `lexicon.py lint` (technical terms written in English);
+- the canvas launch passes its unit test (`dev/test_launch.mjs`: simulated session, data in a temporary folder).
 Exit code 1 when a check fails.
 """
 import json
@@ -127,6 +128,15 @@ def check_lexicon():
     print(f"lexicon lint (templates): {last}")
 
 
+def check_launch():
+    r = subprocess.run(["node", os.path.join(ROOT, "dev", "test_launch.mjs")], capture_output=True, text=True, encoding="utf-8",
+                       errors="replace")
+    last = (r.stdout.strip().splitlines() or ["no output"])[-1]
+    if r.returncode:
+        fail("canvas launch (dev/test_launch.mjs)", "\n".join(l for l in r.stdout.splitlines() if l.startswith("FAIL")) or r.stderr.strip())
+    print(f"canvas launch (dev/test_launch.mjs): {last}")
+
+
 def main():
     sys.dont_write_bytecode = True
     check_skills()
@@ -134,6 +144,7 @@ def main():
     check_python()
     check_node()
     check_lexicon()
+    check_launch()
     if failures:
         print(f"\n{len(failures)} problem(s):")
         for f in failures:

@@ -18,6 +18,7 @@ import * as studio from "./studio.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const UI_FILE = join(HERE, "ui.html");
+const CANVAS_TITLE = studio.canvasLabel(process.env.EXTENSION_PATH || fileURLToPath(import.meta.url));
 let session = null;
 let serverPromise = null;
 let watcher = null;
@@ -270,7 +271,7 @@ session = await joinSession({
         definitions: [
             createCanvas({
                 id: "github-demo-studio",
-                displayName: "Studio démos GitHub",
+                displayName: CANVAS_TITLE,
                 description:
                     "Brief d'une démo vidéo GitHub (scénario, langues fr/en/es/pt, avec ou sans slides, avec ou sans voice-over, durée 1 à 30+ min, environnements présélectionnés), lancement de la production dans une nouvelle session (skill github-demo-video), suivi des productions, environnements et lexique technique avec test de prononciation.",
                 inputSchema: {
@@ -372,7 +373,7 @@ session = await joinSession({
                 open: async (ctx) => {
                     const { url } = await ensureServer();
                     const tab = ctx.input?.tab;
-                    return { title: "Studio démos GitHub", url: tab ? `${url}?tab=${encodeURIComponent(tab)}` : url };
+                    return { title: CANVAS_TITLE, url: tab ? `${url}?tab=${encodeURIComponent(tab)}` : url };
                 },
             }),
         ],

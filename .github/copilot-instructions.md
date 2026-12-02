@@ -19,8 +19,12 @@ Ce repository contient le « Studio démos GitHub » de Thierry Madkaud (SE GitH
 
 ## Sessions en parallèle
 
-- Dans une session sur ce repository, le canvas chargé est celui de la branche ; il utilise la skill du même
-  checkout. Lancer les outils depuis le checkout : `python skills/github-demo-video/tools/<outil>.py`.
+- Dans une session sur ce repository, deux canvas se chargent : « Studio démos GitHub » (installé, `main` du clone
+  principal, extensionId `user:github-demo-studio`) et « Studio démos GitHub (branche X) » (celui de la branche,
+  extensionId `project:github-demo-studio`). Pour tester un changement du canvas, ouvrir celui de la branche ; il
+  utilise la skill du même checkout pour le lexique et le test de prononciation.
+- Les productions lancées par un canvas utilisent toujours la skill installée. Pour tester une branche de la skill,
+  lancer les outils depuis le checkout : `python skills/github-demo-video/tools/<outil>.py`, sur une copie de run.
 - Chaque checkout rend avec son propre moteur (`%LOCALAPPDATA%\github-demo-studio\engines\<id>`, rempli par
   `render.py`) et lance ses scripts de capture depuis `skills/github-demo-video/capture/`. Un dossier `engines\<id>`
   contient un lien (junction) vers les dépendances partagées : ne le supprimer qu'avec `cmd /c rmdir /s /q`.
@@ -32,9 +36,10 @@ Ce repository contient le « Studio démos GitHub » de Thierry Madkaud (SE GitH
 
 ## Avant de proposer une pull request
 
-- `python dev/check.py` doit afficher `OK` (frontmatter, JSON, Python, `node --check`, lexique des modèles).
-- Canvas modifié : ouvrir le canvas dans la session (`open_canvas`, canvasId `github-demo-studio`), puis
-  `node dev/ui_test.mjs <url du canvas>`.
+- `python dev/check.py` doit afficher `OK` (frontmatter, JSON, Python, `node --check`, lexique des modèles, test du
+  lancement `dev/test_launch.mjs`).
+- Canvas modifié : ouvrir le canvas de la branche dans la session (`open_canvas`, canvasId `github-demo-studio`,
+  extensionId `project:github-demo-studio`), puis `node dev/ui_test.mjs <url du canvas>`.
 - Rendu modifié (`engine/`, `build.py`, `render.py`) : rendre des stills ou une courte vidéo sur une **copie** d'un
   run (`render.py <copie> --skip-tts --stills S1:0:90`) et regarder les images.
 - Dépendances (`engine/package.json`, `capture/package.json`) : changement partagé par toutes les sessions, à
