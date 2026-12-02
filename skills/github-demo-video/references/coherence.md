@@ -22,22 +22,22 @@ Outil : `tools/coherence.py` ; fiche : `<projet>\coherence.json` ; exemple compl
 | Après le montage | `frames`, regarder les planches, `verdict` scène par scène | `lint --stage final` |
 | Rendu, livraison | `render.py` finit « à vérifier » tant que `lint --stage final` échoue | README, `status.json` |
 
-- **Mode plan** : la fiche (sortie de `table`) et ses écarts font partie du plan présenté à Thierry ; rien
-  d'irréversible avant sa validation (`approval: "thierry"`).
+- **Mode plan** : la fiche (sortie de `table`) et ses écarts font partie du plan présenté à l'utilisateur ; rien
+  d'irréversible avant sa validation (`approval: "user"`).
 - **Autopilot** : décider, déclarer (`approval: "autopilot"`), le dire dans le compte rendu final.
 
 ## La fiche coherence.json
 
 | Champ | Contenu |
 |---|---|
-| `audience`, `key_message` | `{"text", "origin"}` ; `origin` : `brief`, `deduced` (déduit du scénario par l'agent), `thierry`, `narrative` (sources de Thierry) |
+| `audience`, `key_message` | `{"text", "origin"}` ; `origin` : `brief`, `deduced` (déduit du scénario par l'agent), `user` (donné par l'utilisateur), `narrative` (sources de l'utilisateur) |
 | `sales` | `angle` (ce qui compte pour ce public), `problem`, `capability`, `value`, `question`, `link` (comment la question découle du message clé), `origin` |
 | `features` | `id`, `name`, `aliases`, `status`, `source` `{url, date, quote}`, `note`, `shown` (`false` + `why` : citée, pas montrée) |
 | `steps` | `id`, `quote` (mot pour mot), `origin` (`scenario`, `proofs`), `kind` (`show` : à filmer ; `context`), `deviation` |
 | `scenes` | scènes prévues : `id`, `sid` (vidéo), `type`, `label`, `step`, `feature`, `pitch`, `proof` (preuve visible attendue), `expect` (textes attendus à l'écran, pour l'OCR), `action` (action réelle qui produit la preuve), `env`, `claims`, `dropped` |
 | `claims` | affirmations : `id`, `text`, `kind` (`feature`, `run`, `figure`, `context`), `status` (`planned`, `verified`, `rejected`), `source` `{url ou evidence, date, quote, narrative}`, `expected` |
-| `deviations` | écarts : `id`, `kind` (`staging`, `action`, `omission`, `substitution`), `what`, `why`, `approval` (`brief`, `thierry`, `autopilot`, `pending`), `disclose` `{where, text: {<langue>}}`, `reversible`, `undo`, `state` (`planned`, `done`, `reverted`), `keep`, `claims` |
-| `narrative_sources` | sources de discours de Thierry : `id`, `ref` (chemin local ou URL), `public` (`false` par défaut), `use` |
+| `deviations` | écarts : `id`, `kind` (`staging`, `action`, `omission`, `substitution`), `what`, `why`, `approval` (`brief`, `user`, `autopilot`, `pending`), `disclose` `{where, text: {<langue>}}`, `reversible`, `undo`, `state` (`planned`, `done`, `reverted`), `keep`, `claims` |
+| `narrative_sources` | sources de discours de l'utilisateur : `id`, `ref` (chemin local ou URL), `public` (`false` par défaut), `use` |
 | `review` | relecture, écrite par `verdict` |
 
 `init` reprend du brief : `audience`, `key_message`, `features`, `proofs`, `narrative_sources` (champs facultatifs du
@@ -85,7 +85,7 @@ canvas, [brief-et-paliers.md](brief-et-paliers.md)) ; ce qui manque est déduit 
 - `angle` : ce qui compte pour ce public (CTO : risque, délai, gouvernance ; équipe de développement : le quotidien, le
   workflow ; RSSI : couverture, preuves, contrôle).
 - `link` : en une phrase, comment la question découle du message clé.
-- Sources de discours de Thierry (pitch, deck, battlecard) : `narrative_sources` du brief, lues au cadrage, jamais
+- Sources de discours de l'utilisateur (pitch, deck, battlecard) : `narrative_sources` du brief, lues au cadrage, jamais
   copiées dans le repository de la skill (templates, références, tests) ni dans un livrable. Une affirmation qui n'a
   qu'une source interne ne se dit pas dans la vidéo.
 
@@ -100,7 +100,7 @@ canvas, [brief-et-paliers.md](brief-et-paliers.md)) ; ce qui manque est déduit 
   hors du périmètre de la démo. `reversible` ; temporaire : `undo`, puis `state: "reverted"` une fois annulée (sinon
   `keep` + raison).
 - `omission`, `substitution` : une étape non montrée, ou montrée autrement que demandé.
-- `approval` : `brief` (demandé), `thierry` (validé, en mode plan ou par message), `autopilot` (décidé par l'agent, à
+- `approval` : `brief` (demandé), `user` (validé par l'utilisateur, en mode plan ou par message ; l'ancienne valeur `user` est encore lue), `autopilot` (décidé par l'agent, à
   signaler), `pending` (à valider ; refusé après le cadrage).
 - Le README de livraison liste les écarts (`render.py`) ; le compte rendu final aussi.
 
@@ -119,7 +119,7 @@ canvas, [brief-et-paliers.md](brief-et-paliers.md)) ; ce qui manque est déduit 
   visible), ou si la scène a changé depuis la planche (empreinte : textes, preuve, affirmations, montage, clips).
 - Prises aveugles de la GitHub Copilot app : ni image ni OCR. `frames.md` donne le rapport de prise
   (`takes\*.report.json` : outils appelés, prompt et messages de la scène) ; verdict d'après les logs, `--note`
-  obligatoire ; la vidéo reste « à valider » par Thierry.
+  obligatoire ; la vidéo reste « à valider » par l'utilisateur.
 - Vérifié le 02/12/2026 sur une copie du run EBC du 30/11/2026 : la légende « The repository's “Demo Launcher” canvas »
   nomme un canvas dont le nom n'apparaît ni sur les images de début et de fin des segments montés, ni à l'OCR (une
   image toutes les 2 s) : `[ABSENT]` sur la planche.

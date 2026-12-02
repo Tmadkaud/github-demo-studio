@@ -178,7 +178,7 @@ class Plan(Project):
     def test_template_passes_the_plan_stage(self):
         rep = coh.check(self.root, "plan")
         self.assertEqual(rep.errors, [])
-        self.assertTrue(any("à valider par Thierry" in w for w in rep.warnings))
+        self.assertTrue(any("à valider par l'utilisateur" in w for w in rep.warnings))
 
     def test_plan_problems(self):
         base = copy.deepcopy(self.sheet)
