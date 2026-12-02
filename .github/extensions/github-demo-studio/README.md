@@ -14,9 +14,10 @@ utilisent la skill du même checkout ; les productions utilisent toujours la ski
   (1, 3, 5, 15, 30 min, plus), environnements (présélection), notes. « Aperçu du prompt », « Enregistrer le brief »,
   « Lancer la production » (nouvelle session de l'app, sans repository ou dans le repository d'un environnement, en
   autopilot, interactif ou plan d'abord). Le canvas crée la session lui-même quand l'app le lui permet ; sinon
-  (conversation inactive : « Tool 'create_session' does not exist. », 02/12/2026), il confie la création à l'agent de
-  la conversation où il est ouvert (message « Studio démos GitHub : création de la session de production… »), puis
-  enregistre le lien de la session dans Productions. Le prompt complet est aussi écrit dans `runs/<id>/kickoff.md`.
+  (conversation reprise sans nouvel échange : « Tool 'create_session' does not exist. », 02/12/2026), il confie la
+  création à l'agent de la conversation où il est ouvert (message « Studio démos GitHub : création de la session de
+  production… »), puis enregistre le lien de la session dans Productions. Le prompt complet est aussi écrit dans
+  `runs/<id>/kickoff.md`.
   Démo de la GitHub Copilot app elle-même (environnement « app de bureau » `copilot-app`, présélectionné) : prise hors
   navigateur.
   - Un enregistreur automatique (`window_rec`, Edge dédié) filme la seule fenêtre de l'app, sans son ni personne dans
