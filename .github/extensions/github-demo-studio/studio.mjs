@@ -407,6 +407,7 @@ export const levelLabel = (scope, level) => ROLE_LABEL[scope]?.[level] || level 
 
 function accessWarnings(e, check) {
     const out = [];
+    if (check.role_unreadable) out.push(check.detail);
     if (e.account && check.login && check.login.toLowerCase() !== String(e.account).toLowerCase()) {
         out.push(`connecté en tant que ${check.login}, l'environnement indique ${e.account}`);
     }
@@ -461,10 +462,24 @@ export async function checkEnvironment(id) {
                 "-f", `slug=${target.slug}`], env);
             const j = parseJson(r.out);
             const ent = j?.data?.enterprise;
+            const why = firstLine(j?.errors?.[0]?.message || r.err || r.out);
             check.level = ent ? (ent.viewerIsAdmin ? "owner" : "member") : "";
-            if (!check.level) check.detail = `Enterprise ${target.slug} : ${firstLine(j?.errors?.[0]?.message || r.err || r.out) || "introuvable ou non visible avec ce compte"}`;
+            if (!ent && /read:enterprise/i.test(why)) {
+                // The tokens of the app have no read:enterprise scope (seen on 03/12/2026): the account works, its role in the
+                // enterprise cannot be read. On a GHE.com tenant, every organization belongs to the enterprise: the ones the
+                // account sees say what the production can reach. On github.com they would mix every organization of the account.
+                check.role_unreadable = true;
+                check.detail = `rôle dans l'enterprise ${target.slug} non lisible avec ce compte (jeton sans le scope read:enterprise)`;
+                if (host !== "github.com") {
+                    const o = await gh(["api", "--hostname", host, "user/orgs", "--jq", "[.[].login]"], env);
+                    const orgs = o.code === 0 ? parseJson(o.out) || [] : null;
+                    check.detail += orgs ? ` ; organisations visibles par ce compte : ${orgs.length ? orgs.slice(0, 10).join(", ") : "aucune"}` : "";
+                }
+            } else if (!check.level) {
+                check.detail = `Enterprise ${target.slug} : ${why || "introuvable ou non visible avec ce compte"}`;
+            }
         }
-        check.ok = !!check.level;
+        check.ok = !!check.level || !!check.role_unreadable;
         check.level_label = levelLabel(check.scope, check.level);
     }
     check.warning = check.ok ? accessWarnings(e, check) : "";
