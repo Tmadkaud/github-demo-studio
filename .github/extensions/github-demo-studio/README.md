@@ -1,9 +1,11 @@
 # Studio démos GitHub (canvas `github-demo-studio`)
 
 Canvas de la GitHub Copilot app pour produire, de façon répétable, des vidéos de démo GitHub (narrées ou
-sans voice-over) avec la skill `github-demo-video` : celle du même checkout (`skills/github-demo-video` du repository
-`github-demo-studio`), sinon `~/.copilot/skills/github-demo-video`. Dans une session ouverte sur le repository, l'app
-charge le canvas de cette branche (`.github/extensions/`), qui remplace alors le canvas installé.
+sans voice-over) avec la skill `github-demo-video`. Dans une session ouverte sur le repository `github-demo-studio`,
+l'app charge deux copies du canvas : l'installée (`~/.copilot/extensions`) et celle de la branche
+(`.github/extensions/`), nommée « Studio démos GitHub (branche X) ». Le lexique et le test de prononciation
+utilisent la skill du même checkout ; les productions utilisent toujours la skill installée
+(`~/.copilot/skills/github-demo-video`).
 
 ## Onglets
 
@@ -11,7 +13,10 @@ charge le canvas de cette branche (`.github/extensions/`), qui remplace alors le
   voice-over (ou les deux versions ; sans voice-over, les choix de voix sont masqués), palier de durée
   (1, 3, 5, 15, 30 min, plus), environnements (présélection), notes. « Aperçu du prompt », « Enregistrer le brief »,
   « Lancer la production » (nouvelle session de l'app, sans repository ou dans le repository d'un environnement, en
-  autopilot, interactif ou plan d'abord).
+  autopilot, interactif ou plan d'abord). Le canvas crée la session lui-même quand l'app le lui permet ; sinon
+  (conversation inactive : « Tool 'create_session' does not exist. », 02/12/2026), il confie la création à l'agent de
+  la conversation où il est ouvert (message « Studio démos GitHub : création de la session de production… »), puis
+  enregistre le lien de la session dans Productions. Le prompt complet est aussi écrit dans `runs/<id>/kickoff.md`.
   Démo de la GitHub Copilot app elle-même (environnement « app de bureau » `copilot-app`, présélectionné) : prise hors
   navigateur.
   - Un enregistreur automatique (`window_rec`, Edge dédié) filme la seule fenêtre de l'app, sans son ni personne dans

@@ -6,7 +6,7 @@ import { readFile, writeFile, mkdir, rename, readdir, stat, rm } from "node:fs/p
 import { existsSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { homedir } from "node:os";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 export const HOME = homedir();
@@ -16,10 +16,14 @@ export const RUNS = join(DATA_ROOT, "runs");
 export const ENV_FILE = join(DATA_ROOT, "environments.json");
 export const USER_LEXICON = join(DATA_ROOT, "lexicon.user.json");
 export const PRON_DIR = join(DATA_ROOT, "pron");
-// Skill of the same checkout as this canvas (repository: .github/extensions/<canvas> -> skills/github-demo-video),
-// so that a session on a branch uses that branch's skill; otherwise the installed personal skill.
+// Skill of the same checkout as this canvas (repository: .github/extensions/<canvas> -> skills/github-demo-video): the
+// canvas of a branch shows that branch's lexicon and tests its pronunciations; otherwise the installed personal skill.
 const CHECKOUT_SKILL = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "skills", "github-demo-video");
-export const SKILL = existsSync(join(CHECKOUT_SKILL, "SKILL.md")) ? CHECKOUT_SKILL : join(COPILOT_HOME, "skills", "github-demo-video");
+export const INSTALLED_SKILL = join(COPILOT_HOME, "skills", "github-demo-video");
+export const SKILL = existsSync(join(CHECKOUT_SKILL, "SKILL.md")) ? CHECKOUT_SKILL : INSTALLED_SKILL;
+// Productions use the installed skill (main clone, branch main) when there is one: a production outlives the session
+// that launches it, and the worktree of that session disappears when the session is archived.
+export const PRODUCTION_SKILL = existsSync(join(INSTALLED_SKILL, "SKILL.md")) ? INSTALLED_SKILL : SKILL;
 export const LEXICON = join(SKILL, "lexicon", "lexicon.json");
 export const DOWNLOADS = join(HOME, "Downloads");
 
@@ -51,6 +55,23 @@ export class StudioError extends Error {
         super(message);
         this.code = code;
     }
+}
+
+export const CANVAS_NAME = "Studio démos GitHub";
+
+// A session on the github-demo-studio repository loads two copies of this canvas (seen on 02/12/2026): the installed one
+// (~/.copilot/extensions, branch main of the main clone) and the repository's own (.github/extensions, the session's
+// branch). The second one shows its branch in its name.
+export function canvasLabel(extensionPath, branchOf = gitBranch) {
+    const own = resolve(String(extensionPath).replace(/^\\\\\?\\/, ""));
+    const installed = resolve(COPILOT_HOME, "extensions") + sep;
+    if (own.toLowerCase().startsWith(installed.toLowerCase())) return CANVAS_NAME;
+    return `${CANVAS_NAME} (branche ${branchOf(dirname(own)) || "du repository"})`;
+}
+
+function gitBranch(dir) {
+    const r = spawnSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], { cwd: dir, encoding: "utf8", timeout: 3000, windowsHide: true });
+    return r.status === 0 ? r.stdout.trim() : "";
 }
 
 // Environments known on 29/11/2026 (given by Thierry on 25/11/2026). Seeded once; editable in the canvas.
@@ -460,7 +481,7 @@ function voiceoverText(id) {
 }
 
 export function kickoffPrompt(brief, dir) {
-    const tools = join(SKILL, "tools");
+    const tools = join(PRODUCTION_SKILL, "tools");
     const envLines = (brief.environment_details || []).map((e) => isApp(e)
         ? `  - ${e.id} : ${e.label} | app de bureau, fenêtre « ${e.window_title || "?"} », ${e.observe === "open" ? "observable par Computer Use" : "prise aveugle (Computer Use refuse l'app)"}`
           + `, pilotage ${e.drive || "native-tools"}, enregistrement ${e.recorder || "window_rec"} | contenu : ${e.content || "?"} | droits : ${e.permissions || "?"}`
@@ -481,7 +502,7 @@ export function kickoffPrompt(brief, dir) {
     ];
     const langs = brief.languages.map((l) => `${l} (${brief.voices?.[l] || "voix par défaut"}${l === "pt" && brief.locales?.pt ? `, ${brief.locales.pt}` : ""})`).join(", ");
     return [
-        `Utilise la skill github-demo-video pour produire la démo vidéo décrite par ce brief, de bout en bout. Skill : ${join(SKILL, "SKILL.md")} (lis-le en entier et suis-le ; outils dans ${tools}).`,
+        `Utilise la skill github-demo-video pour produire la démo vidéo décrite par ce brief, de bout en bout. Skill : ${join(PRODUCTION_SKILL, "SKILL.md")} (lis-le en entier et suis-le ; outils dans ${tools}).`,
         "",
         `Brief : ${join(dir, "brief.json")} (lis-le en entier).`,
         `Projet : ${dir}. Commence par : python "${join(tools, "new_project.py")}" --brief "${join(dir, "brief.json")}" (idempotent).`,
@@ -512,6 +533,56 @@ export function sessionLink(text) {
     return typeof text === "string" ? text.match(/\bghapp:\/\/sessions\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/i)?.[0] : undefined;
 }
 
+// First message of the production session when the agent of the canvas's conversation creates it: short, so that the
+// agent copies it exactly. The full prompt is in kickoff.md, next to the brief.
+function shortKickoff(brief, dir) {
+    return `Utilise la skill github-demo-video pour produire la démo vidéo « ${brief.title} » : lis d'abord en entier ${join(dir, "kickoff.md")} (brief, consignes, chemins des outils), puis suis-le.`;
+}
+
+function agentRequest(args) {
+    return [
+        `${CANVAS_NAME} (canvas) : crée la session de production de cette démo.`,
+        "Appelle l'outil create_session une seule fois, avec exactement ces arguments (JSON) :",
+        JSON.stringify(args, null, 1),
+        "Ne fais pas le travail de production dans cette conversation. Réponds seulement par le lien de la session créée, ou par l'erreur.",
+    ].join("\n");
+}
+
+function toolError(result) {
+    if (typeof result === "string") return result;
+    return String(result?.error || result?.textResultForLlm || result?.resultType || "réponse vide");
+}
+
+// Records the link of the production session when the agent of the canvas's conversation creates it (route "agent").
+const LINK_WAIT_MS = 15 * 60 * 1000;
+function watchCreatedSession(session, id, name, kickoffFile) {
+    if (typeof session?.on !== "function") return () => {};
+    const calls = new Set();
+    let off = null;
+    let timer = null;
+    const stop = () => {
+        clearTimeout(timer);
+        off?.();
+        off = null;
+    };
+    off = session.on((event) => {
+        const d = event?.data || {};
+        if (event?.type === "tool.execution_start" && d.toolName === "create_session") {
+            if (d.arguments?.name === name || String(d.arguments?.kickoff?.prompt || "").includes(kickoffFile)) calls.add(d.toolCallId);
+        } else if (event?.type === "tool.execution_complete" && calls.has(d.toolCallId)) {
+            calls.delete(d.toolCallId);
+            const link = d.success === false ? undefined : sessionLink(JSON.stringify(d.result ?? ""));
+            if (!link) return;
+            stop();
+            updateStatus(id, { phase: "cadrage", message: "Session de production créée par l'agent de la conversation du canvas", session: link, session_name: name })
+                .catch(() => {});
+        }
+    });
+    timer = setTimeout(stop, LINK_WAIT_MS);
+    timer.unref?.();
+    return stop;
+}
+
 export async function launchRun(session, id, { where = "chat", model = "", mode = "autopilot" } = {}) {
     const { dir, brief } = await getRun(id);
     if (!MODES.includes(mode)) throw new StudioError("bad_mode", `Mode inconnu : ${mode}`);
@@ -524,33 +595,50 @@ export async function launchRun(session, id, { where = "chat", model = "", mode 
         if (!env?.app_project_id) throw new StudioError("bad_where", `L'environnement ${where} n'a pas de repository dans l'app.`);
         projectId = env.app_project_id;
     }
+    const kickoffFile = join(dir, "kickoff.md");
+    await writeFile(kickoffFile, prompt + "\n", "utf8");
     const kickoff = { prompt, mode };
     if (model) kickoff.model = model;
     const args = { name, coordinate_with_creator: false, kickoff };
     if (projectId) Object.assign(args, { session_kind: "project", project_id: projectId, workspace_type: "worktree" });
     else args.session_kind = "chat";
-    await updateStatus(id, { phase: "lancement", message: "Création de la session de production…", launched: new Date().toISOString() });
-    let route = "direct";
-    try {
-        if (typeof session?.rpc?.tools?.execute !== "function") throw new StudioError("no_direct", "tools.execute indisponible");
-        const result = await session.rpc.tools.execute({ name: "create_session", arguments: args });
-        if (!result || result.resultType !== "success") {
-            throw new StudioError("create_failed", typeof result === "string" ? result : result?.error || result?.textResultForLlm || "Session non confirmée par l'app.");
+    await updateStatus(id, { phase: "lancement", message: "Création de la session de production…", launched: new Date().toISOString(), session: "" });
+    // 1. Direct: the app's create_session tool, through the session's native invocation pipeline.
+    let refused = "tools.execute indisponible";
+    if (typeof session?.rpc?.tools?.execute === "function") {
+        try {
+            const result = await session.rpc.tools.execute({ name: "create_session", arguments: args });
+            if (result?.resultType === "success") {
+                const link = sessionLink(result.textResultForLlm ?? JSON.stringify(result));
+                return await updateStatus(id, { phase: "cadrage", message: "Session de production créée", session: link || "", session_name: name, route: "direct", prompt });
+            }
+            refused = toolError(result);
+        } catch (err) {
+            refused = String(err?.message ?? err);
         }
-        const link = sessionLink(result.textResultForLlm);
-        return await updateStatus(id, { phase: "cadrage", message: "Session de production créée", session: link || "", session_name: name, route, prompt });
-    } catch (err) {
-        if (err.code === "create_failed") {
-            await updateStatus(id, { phase: "bloqué", message: `Création de session refusée : ${err.message}` });
-            throw err;
-        }
-        route = "agent";
-        if (typeof session?.send !== "function") throw err;
-        await session.send({
-            prompt: `Crée une session indépendante de la GitHub Copilot app avec create_session (nom « ${name} », ${projectId ? `session projet sur le repository ${projectId}, worktree` : "session chat"}, mode ${mode}${model ? `, modèle ${model}` : ""}, coordinate_with_creator false) et ce kickoff prompt exact, sans faire le travail dans cette session :\n\n${prompt}`,
-        });
-        return await updateStatus(id, { phase: "lancement", message: "Demande de création transmise à l'agent de cette session", route, prompt });
     }
+    // 2. Through the agent of the canvas's conversation. The app offers its tools (create_session…) to that agent during
+    // its turns, not to the canvas: in an idle conversation the direct call fails with « Tool 'create_session' does not
+    // exist. » (02/12/2026).
+    if (typeof session?.send !== "function") {
+        await updateStatus(id, { phase: "bloqué", message: `Création de session impossible : ${refused}` });
+        throw new StudioError("create_failed", `Création de session impossible : ${refused}`);
+    }
+    const viaAgent = { ...args, kickoff: { ...kickoff, prompt: shortKickoff(brief, dir) } };
+    const status = await updateStatus(id, {
+        phase: "lancement", route: "agent", prompt, session_name: name,
+        message: `Création confiée à l'agent de la conversation du canvas (appel direct refusé par l'app : ${refused}) ; le lien de la session de production s'affichera ici.`,
+    });
+    const stop = watchCreatedSession(session, id, name, kickoffFile);
+    try {
+        await session.send({ prompt: agentRequest(viaAgent), displayPrompt: `${CANVAS_NAME} : création de la session de production « ${brief.title} »` });
+    } catch (err) {
+        stop();
+        const msg = `Création de session impossible : ${refused} ; message à l'agent refusé : ${err?.message ?? err}`;
+        await updateStatus(id, { phase: "bloqué", message: msg });
+        throw new StudioError("create_failed", msg);
+    }
+    return status;
 }
 
 // ---------- pronunciation test ----------
