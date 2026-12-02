@@ -188,6 +188,12 @@ try {
     const ent = await action("check_environment", { id: "ghe-ent" });
     check("action check_environment : GHE.com avec le compte de l'app", ent.ok && ent.login === "molly_e2e" && ent.via === "compte molly_e2e de l'app"
         && ent.level_label === "Owner" && !ent.warning, JSON.stringify(ent));
+    await action("upsert_environment", { env: { id: "ghe-scope", label: "Enterprise sans read:enterprise", kind: "enterprise", host: "e2e-tenant.ghe.com",
+        url: "https://e2e-tenant.ghe.com/enterprises/e2e-scope", account: "molly_e2e", access: "contribute" } });
+    const scope = await action("check_environment", { id: "ghe-scope" });
+    check("action check_environment : rôle d'enterprise non lisible, compte vérifié", scope.ok && scope.login === "molly_e2e" && !scope.level
+        && scope.warning.includes("read:enterprise") && scope.warning.includes("demo-org, demo-org-2"), JSON.stringify(scope));
+    await studio.deleteEnvironment("ghe-scope");
     check("action check_environment : app de bureau refusée", (await failure(action("check_environment", { id: "copilot-app" })))?.code === "not_github");
     check("action save_settings : endpoint invalide refusé", (await failure(action("save_settings", { speech_endpoint: "https://example.com" })))?.code === "bad_settings");
     const term = await action("add_term", { term: "E2E Gizmo", cat: "product", say_fr: "I deux I guizmo" });
