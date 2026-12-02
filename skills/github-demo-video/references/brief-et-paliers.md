@@ -19,10 +19,23 @@
  "environment_details": [ { "...": "copie des fiches de environments.json au lancement" } ],
  "desktop_consent": false,
  "notes": "Contraintes, éléments à éviter, date de l'événement…",
+ "key_message": "Trois agents conçoivent la même feature en parallèle ; l'équipe choisit sur pièces, sans perdre la gouvernance.",
+ "features": ["Copilot coding agent", "Rulesets"],
+ "proofs": ["Les trois pull requests côte à côte", "La review humaine exigée par le ruleset"],
+ "narrative_sources": ["<chemin local ou URL du pitch>"],
  "output_dir": "C:\\Users\\tmadkaud\\Downloads\\2026-12-02\\2026-12-02-agents-paralleles"
 }
 ```
 
+- Champs facultatifs (canvas), repris par la fiche de cohérence (`coherence.py init`, [coherence.md](coherence.md)) ;
+  ce qui manque est déduit au cadrage par l'agent :
+  - `key_message` : le message clé, en une phrase ;
+  - `features` : les features GitHub à montrer (liste, ou une par ligne) ; leur statut (GA, preview) est sourcé et daté
+    au cadrage ;
+  - `proofs` : ce qui doit être visible à l'écran (liste, ou une par ligne) ; chaque preuve devient une étape de la
+    fiche, montrée par une scène filmée ;
+  - `narrative_sources` : sources du discours de vente de Thierry (chemins locaux ou URL : pitch, deck, battlecard),
+    lues au cadrage, jamais copiées dans le repository de la skill ni dans un livrable ; internes par défaut.
 - `languages` : codes du lexique (`fr`, `en`, `es`, `pt`). Une vidéo par langue et par storyboard ; la structure
   des scènes est **identique** dans toutes les langues (mêmes clips, mêmes décisions de montage).
 - `locales.pt` : `pt-BR` par défaut ; `pt-PT` est possible (voix brésilienne multilingue, texte balisé `pt-PT` :

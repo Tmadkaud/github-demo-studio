@@ -5,7 +5,8 @@ description: >-
   scénario : brief (fr/en/es/pt, avec ou sans slides, palier de 1 à 30+ min, environnements de démo),
   actions réelles sur GitHub et dans la GitHub Copilot app, tournage headless (Playwright + Edge) ou prise
   automatique de la fenêtre de l'app (window_rec, montage d'après les journaux), storyboard, voice-over
-  Azure avec lexique technique (termes techniques en anglais), montage Remotion, QA et livraison datée.
+  Azure avec lexique technique (termes techniques en anglais), montage Remotion, fiche de cohérence (scénario,
+  feature GitHub, discours de vente), QA et livraison datée.
   À utiliser pour « vidéo de démo GitHub », « démo filmée dans la GitHub Copilot app », « version sans
   voice-over », « refaire la vidéo en anglais / espagnol / portugais », « version sans slides », un brief
   du canvas « Studio démos GitHub », ou pour corriger la prononciation d'une vidéo. Not for marketing
@@ -55,13 +56,19 @@ Le canvas **Studio démos GitHub** (`github-demo-studio`) écrit le brief et lan
    ([references/hors-navigateur.md](references/hors-navigateur.md)).
 6. **Livraison** : nouveau dossier daté `~/Downloads/<AAAA-MM-JJ>/<id>/` ; ne jamais modifier une livraison
    précédente. Compte rendu à Thierry en **français**, court, avec ce qui est réel, les limites et les liens.
+7. **Cohérence** : chaque vidéo est cohérente avec le scénario du brief, la feature GitHub (capacités et statut
+   sourcés et datés) et le discours de vente (message clé, arc problème → capacité → preuve → valeur → question).
+   Fiche `coherence.json` écrite au cadrage, **avant toute action réelle** ; une affirmation n'entre dans la narration
+   qu'une fois vraie et sourcée ; mises en scène et actions fortes (contourner un ruleset, push direct sur main,
+   réglage modifié…) déclarées avant d'agir. Méthode : [references/coherence.md](references/coherence.md).
 
 ## Entrée : le brief
 
 `runs\<id>\brief.json` (écrit par le canvas, sinon créé avec `new_project.py --title ...`) :
 `title`, `scenario` (texte libre), `audience`, `languages` (fr, en, es, pt), `voices`, `slides` (true/false),
 `voiceover` (`with` = narrée, `without` = sans voice-over, `both` = les deux versions), `duration_tier`
-(1, 3, 5, 15, 30, 30+), `environments` + `environment_details` (copie des fiches), `notes`, `output_dir`.
+(1, 3, 5, 15, 30, 30+), `environments` + `environment_details` (copie des fiches), `notes`, `output_dir` ; facultatifs,
+remplis par le canvas : `key_message`, `features`, `proofs`, `narrative_sources` (repris par la fiche de cohérence).
 Détails, paliers et environnements : [references/brief-et-paliers.md](references/brief-et-paliers.md).
 
 ## Déroulé
@@ -71,12 +78,22 @@ Tenir `status.json` à jour à chaque étape (le canvas l'affiche) :
 
 1. **Projet** : `python <skill>\tools\new_project.py --brief <brief.json>` (idempotent) → chemin du projet.
    Vérifier `setup.ps1` (engine, capture, `az` connecté pour Azure Speech).
-2. **Cadrage** (`cadrage`) : écrire `<projet>\plan.md` : message clé, public, découpage en scènes selon le palier,
-   pour chaque scène la preuve visible (écran GitHub ou app) et l'action réelle qui la produit, l'environnement,
-   le temps d'attente (une session d'agent dure de 5 à 60 min). Hypothèses notées ; en autopilot, décider.
+2. **Cadrage** (`cadrage`), avant toute action réelle :
+   - fiche de cohérence : `python <skill>\tools\coherence.py init <projet>`, puis la compléter
+     ([references/coherence.md](references/coherence.md), exemple `templates/coherence.example.json`) : public, message
+     clé et arc de vente pour ce public ; features avec statut sourcé et daté ; étapes du scénario (citées mot pour mot)
+     → scènes prévues selon le palier, chacune avec sa preuve visible (écran GitHub ou app), l'action réelle qui la
+     produit, l'environnement et ses affirmations (sourcées, ou `planned` avec la preuve attendue) ; écarts au
+     scénario, mises en scène et actions fortes. `python <skill>\tools\coherence.py lint <projet> --stage plan` = 0
+     erreur, puis `python <skill>\tools\coherence.py table <projet> --write` (la fiche dans `plan.md`) ;
+   - `<projet>\plan.md` : hypothèses, temps d'attente (une session d'agent dure de 5 à 60 min), décisions.
+   En mode plan, la fiche et ses écarts font partie du plan à valider ; en autopilot, décider, déclarer
+   (`approval: "autopilot"`) et le signaler dans le compte rendu.
 3. **Actions réelles** (`environnement`) : créer issues, PR, sessions d'agents, workflows… avec le bon compte
    (`gh` : compte et `GH_HOST` de la fiche environnement ; sessions de la GitHub Copilot app via `create_session`).
-   Garder les preuves (URL, durées lues dans les timelines, crédits lus dans `events.jsonl`) dans `plan.md`.
+   Garder les preuves (URL, durées lues dans les timelines, crédits lus dans `events.jsonl`) dans `plan.md`, et faire
+   passer chaque affirmation prouvée à `verified` (url ou evidence + date). Une action forte ou une mise en scène non
+   prévue : l'ajouter d'abord aux écarts de la fiche (`deviations`), puis agir.
 4. **Tournage** (`tournage`) : un `tours\<clip>.json` par séquence, puis
    `node <skill>\capture\tour.mjs <tour.json>` avec `GDS_PROJECT`, `GDS_ENV`, `GDS_HOST`.
    Contrôler avec `sheets.py` (planches) et `ocr.py` (UI interne). Détails : [references/tournage.md](references/tournage.md).
@@ -92,7 +109,10 @@ Tenir `status.json` à jour à chaque étape (le canvas l'affiche) :
    Thierry enregistre, puis `import_recording.py`) ; statut `à filmer` s'il est absent.
 5. **Storyboards** (`storyboard`) : `storyboards\<lang>\S1.json`… (une structure identique par langue), avec ou sans
    slides selon le brief, durée selon le palier. Règles d'écriture par langue : [references/narration.md](references/narration.md).
-   `lexicon.py lint` = 0 issue. Sans slides : écrire des storyboards sans slides, ou dériver avec
+   Chaque scène porte `"plan": "<id de la scène prévue>"` ; narration et textes à l'écran ne disent que des
+   affirmations vérifiées de la fiche. `lexicon.py lint` = 0 issue et
+   `python <skill>\tools\coherence.py lint <projet> --stage storyboard` = 0 erreur, avant la voix.
+   Sans slides : écrire des storyboards sans slides, ou dériver avec
    `variants.py noslides` puis relire. Sans voice-over : les textes à l'écran (`headline`, `caption`, `title`,
    `tagline`) portent seuls le message ; les écrire complets (la narration reste dans le storyboard, inutilisée).
    Narration fr/es/pt : `python <skill>\tools\pron_tune.py --lang fr --project <projet> --apply` mesure les termes
@@ -101,6 +121,10 @@ Tenir `status.json` à jour à chaque étape (le canvas l'affiche) :
    dans les vraies phrases (une réécriture peut y devenir un mot français : « poule request », « les chiots »).
 6. **Montage** (`montage`) : `edits\S1.json` (segments, cadrage, surlignages, masques), à partir des planches.
    Format et règles d'ajustement automatique : [references/montage.md](references/montage.md).
+   Puis **relecture de cohérence** (`contrôle`) : `python <skill>\tools\coherence.py frames <projet>`, regarder chaque
+   planche `build\coherence\review_*.jpg` (et `frames.md` : images, OCR, textes attendus, narration de chaque langue,
+   preuve attendue, affirmations), puis `python <skill>\tools\coherence.py verdict <projet> <scène> ok|ko --note "..."`
+   pour chaque scène filmée. Une scène modifiée ensuite se relit à nouveau (`frames --scenes <id>`).
 7. **Voix + stills** : `python <skill>\tools\render.py <projet> --stills S1:0:60 S1:2:150` puis **regarder** les
    images (titres sur une ligne, typographie, cadrage, aucune UI interne). Pas de still d'une scène aveugle
    (`render.py` les refuse) : seulement ouverture, slides et question.
@@ -108,14 +132,20 @@ Tenir `status.json` à jour à chaque étape (le canvas l'affiche) :
    (`voiceover` du projet, ou `--voiceover with|without|both`). QA attendue : durée = timeline, voix présente
    (≈ −20 à −25 dB moyen) ou, sans voice-over, piste muette (max ≤ −60 dB), 0 chaîne interdite à l'OCR (les scènes
    aveugles ne sont pas lues : cases grises sur la planche). Corriger et relancer tant que `qa_ok` est faux.
+   La production finit « à vérifier » tant que `python <skill>\tools\coherence.py lint <projet>` (étape `final`)
+   échoue : corriger la fiche, les storyboards ou la relecture, puis relancer.
 9. **Livraison** (`terminé`, ou `à valider` s'il y a une prise aveugle) : vidéos par langue + `README_videos.txt`
-   dans `output_dir` ; message final (français) : liste des vidéos et durées, réel / mis en scène, interventions
+   dans `output_dir` ; message final (français) : liste des vidéos et durées, réel / mis en scène, écarts au scénario et
+   actions fortes (validés par Thierry ou décidés en autopilot), statut des features et sa source datée, interventions
    humaines, séquences à valider par Thierry, limites, liens GitHub.
 
 ## Commandes utiles
 
 | Besoin | Commande |
 |---|---|
+| Fiche de cohérence (cadrage) | `python <skill>\tools\coherence.py init <projet>`, puis `lint <projet> --stage plan` et `table <projet> --write` |
+| Contrôler la cohérence | `python <skill>\tools\coherence.py lint <projet> --stage plan\|storyboard\|final` |
+| Relecture de cohérence (après le montage) | `python <skill>\tools\coherence.py frames <projet>`, puis `verdict <projet> <scène> ok\|ko --note "..."` |
 | Vérifier le vocabulaire | `python <skill>\tools\lexicon.py lint <projet>\storyboards` |
 | Voir le SSML d'une phrase | `python <skill>\tools\lexicon.py ssml --lang fr "La GitHub Copilot app…"` |
 | Voir ce que la voix lira | `python <skill>\tools\lexicon.py spoken --lang fr "La GitHub Copilot app…"` |

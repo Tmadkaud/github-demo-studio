@@ -12,6 +12,7 @@
 - the canvas logic passes its unit tests (`dev/test_launch.mjs`: simulated session, data in a temporary folder);
 - the canvas passes its end-to-end test (`dev/e2e_canvas.mjs`: the real extension with a simulated SDK, every tab,
   button and agent action in headless Edge; without Playwright, only the server and the actions).
+- the coherence sheet tool passes its unit tests (`dev/test_coherence.py`: no network, no media, temporary folder).
 Exit code 1 when a check fails.
 """
 import json
@@ -138,6 +139,16 @@ def run_node_test(label, script):
     print(f"{label} (dev/{script}): {last}")
 
 
+def check_coherence():
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8")
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "dev", "test_coherence.py")], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", env=env)
+    last = (r.stdout.strip().splitlines() or ["no output"])[-1]
+    if r.returncode:
+        fail("coherence sheet (dev/test_coherence.py)", (r.stderr.strip() or r.stdout.strip())[-3000:])
+    print(f"coherence sheet (dev/test_coherence.py): {last}")
+
+
 def main():
     sys.dont_write_bytecode = True
     check_skills()
@@ -147,6 +158,7 @@ def main():
     check_lexicon()
     run_node_test("canvas logic", "test_launch.mjs")
     run_node_test("canvas end to end", "e2e_canvas.mjs")
+    check_coherence()
     if failures:
         print(f"\n{len(failures)} problem(s):")
         for f in failures:

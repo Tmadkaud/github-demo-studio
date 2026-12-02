@@ -15,7 +15,9 @@
 Runs at below-normal priority and keeps Windows from idle sleep while it runs (closing a laptop lid still
 puts it to sleep: keep it open and on AC power); when render.mjs fails (e.g. net::ERR_NETWORK_CHANGED after
 a sleep), the unfinished videos are rendered once more.
-Progress goes to status.json (read by the canvas).
+Progress goes to status.json (read by the canvas). The run ends « à vérifier » while the coherence sheet does not
+pass `coherence.py lint --stage final` (scenario, GitHub feature, sales message: references/coherence.md); the
+result goes to status.json ("coherence") and a summary of the sheet to the README.
 """
 import argparse
 import json
@@ -27,6 +29,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build as build_mod  # noqa: E402
+import coherence as coherence_mod  # noqa: E402
 import tts as tts_mod  # noqa: E402
 from common import ENGINE, FPS, Project, load_json, save_json, sync_engine  # noqa: E402
 from lexicon import Lexicon  # noqa: E402
@@ -135,16 +138,32 @@ def _timelines(project):
     return [load_json(os.path.join(d, f)) for f in sorted(os.listdir(d)) if f.endswith(".json")]
 
 
-def final_phase(project, bad):
-    if bad:
+def coherence_report(project):
+    """Final check of the coherence sheet (dict); a failure of the check never breaks a render."""
+    try:
+        return coherence_mod.check(project.root, "final").as_dict()
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        return {"ok": False, "stage": "final", "errors": [f"contrôle de cohérence impossible : {e}"], "warnings": []}
+
+
+def final_phase(project, bad, coh=None):
+    if bad or (coh is not None and not coh.get("ok")):
         return "à vérifier"
     return "à valider" if any_blind(project) else "terminé"
+
+
+def coherence_note(coh):
+    if coh.get("ok"):
+        return ""
+    errors = coh.get("errors") or []
+    return (f" ; cohérence à vérifier : {len(errors)} problème(s) (python coherence.py lint <projet>)"
+            + (f", dont : {errors[0]}" if errors else ""))
 
 
 REVIEW = " ; séquences de l'app filmées sans être regardées par l'agent : à valider par Thierry"
 
 
-def write_readme(project, lex):
+def write_readme(project, lex, coh=None):
     out_root = project.path("out")
     native = [c for c in project.languages if c != "en" and lex.terms_mode(c) == "native"]
     speech = ("Narration Azure Speech ; termes techniques écrits en anglais, lus par la voix de la langue sans changer d'accent "
@@ -155,6 +174,7 @@ def write_readme(project, lex):
     notes = project.cfg.get("readme_notes") or []
     if notes:
         lines += ["À savoir"] + [f"- {n}" for n in notes] + [""]
+    lines += coherence_mod.readme_lines(project.root, coh if coh is not None else coherence_report(project))
     any_silent = any_voiced = False
     for lang in project.languages:
         d = os.path.join(out_root, lang)
@@ -229,7 +249,8 @@ def publish_only(p, lex):
     dest = p.cfg.get("output_dir")
     if not dest:
         raise SystemExit("project.json has no output_dir")
-    readme = write_readme(p, lex)
+    coh = coherence_report(p)
+    readme = write_readme(p, lex, coh)
     published, results = [], []
     for lang in p.languages:
         d = p.path("out", lang)
@@ -252,11 +273,13 @@ def publish_only(p, lex):
         msg += f" ; {len(bad)} avec des problèmes QA"
     if unchecked:
         msg += f" ; {len(unchecked)} sans QA"
-    phase = final_phase(p, bad)
+    phase = final_phase(p, bad, coh)
     if phase == "à valider":
         msg += REVIEW
-    p.status(phase=phase, message=msg, progress=1, outputs=published, results=results)
-    print(json.dumps({"published": len(published), "qa_problems": len(bad), "unchecked": len(unchecked), "dest": dest}, ensure_ascii=False))
+    msg += coherence_note(coh)
+    p.status(phase=phase, message=msg, progress=1, outputs=published, results=results, coherence=coherence_mod.summary(coh))
+    print(json.dumps({"published": len(published), "qa_problems": len(bad), "unchecked": len(unchecked), "dest": dest,
+                      "coherence_ok": coh["ok"]}, ensure_ascii=False))
     return 2 if bad else 0
 
 
@@ -339,7 +362,8 @@ def main():
             qa = qa_mod.run(tl_path, dst, p.path("build", "qa", v["lang"]), p.forbidden(), ocr=not a.no_ocr)
         results.append({"lang": v["lang"], "file": dst, "duration_s": round(v["total"] / FPS, 1), "qa_ok": None if qa is None else qa["ok"],
                         "problems": [] if qa is None else qa["problems"]})
-    readme = write_readme(p, lex)
+    coh = coherence_report(p)
+    readme = write_readme(p, lex, coh)
     published = []
     if a.publish:
         dest = p.cfg.get("output_dir")
@@ -352,11 +376,14 @@ def main():
             published.append(target)
         shutil.copy2(readme, os.path.join(dest, "README_videos.txt"))
     bad = [r for r in results if r["qa_ok"] is False]
-    phase = final_phase(p, bad)
+    phase = final_phase(p, bad, coh)
     msg = f"{len(results)} vidéo(s) prête(s)" if not bad else f"{len(bad)} vidéo(s) avec des problèmes QA"
-    p.status(phase=phase, message=msg + (REVIEW if phase == "à valider" else ""), progress=1,
-             outputs=published or [r["file"] for r in results], results=results)
-    print(json.dumps({"videos": len(results), "qa_problems": len(bad), "published": len(published)}, ensure_ascii=False))
+    p.status(phase=phase, message=msg + (REVIEW if phase == "à valider" else "") + coherence_note(coh), progress=1,
+             outputs=published or [r["file"] for r in results], results=results, coherence=coherence_mod.summary(coh))
+    print(json.dumps({"videos": len(results), "qa_problems": len(bad), "published": len(published), "coherence_ok": coh["ok"]},
+                     ensure_ascii=False))
+    if not coh["ok"]:
+        print("cohérence : " + "; ".join((coh.get("errors") or [])[:3]) + " ... -> python coherence.py lint <projet>")
     if bad:
         sys.exit(2)
 

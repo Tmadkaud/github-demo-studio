@@ -6,6 +6,8 @@ partir d'un scénario et de façon répétable :
 - actions réelles sur GitHub et dans l'app ;
 - tournage automatique : github.com en headless, la fenêtre de l'app avec `window_rec` ;
 - storyboard, voice-over Azure Speech avec lexique technique (termes techniques en anglais), montage Remotion ;
+- cohérence de chaque vidéo avec le scénario, la feature GitHub (statut sourcé et daté) et le discours de vente :
+  fiche écrite au cadrage, affirmations vérifiées avant la narration, relecture image par image ;
 - contrôle qualité (durées, audio, OCR de l'UI interne) et livraison datée dans Téléchargements.
 
 ## Contenu
@@ -15,7 +17,7 @@ partir d'un scénario et de façon répétable :
 | `skills/github-demo-video/` | La skill : `SKILL.md` (déroulé), `tools/` (Python), `engine/` (Remotion), `capture/` (Playwright, `window_rec`), `lexicon/`, `references/`, `templates/` |
 | `.github/extensions/github-demo-studio/` | Le canvas « Studio démos GitHub » (brief, lancement, productions, environnements, lexique) |
 | `.github/copilot-instructions.md` | Règles pour les agents qui travaillent sur ce repository |
-| `dev/` | `check.py` (contrôles et tests), `test_launch.mjs` (logique du canvas), `e2e_canvas.mjs` et `harness/` (canvas de bout en bout, sans l'app), `ui_test.mjs` (contrôle d'un canvas ouvert dans l'app) |
+| `dev/` | `check.py` (contrôles et tests), `test_launch.mjs` (logique du canvas), `e2e_canvas.mjs` et `harness/` (canvas de bout en bout, sans l'app), `test_coherence.py` (fiche de cohérence), `ui_test.mjs` (contrôle d'un canvas ouvert dans l'app) |
 | `install.ps1` | Installation dans `~/.copilot` |
 
 ## Installation (Windows)
