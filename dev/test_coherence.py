@@ -5,11 +5,13 @@ OCR are simulated), data in a temporary folder.
 
 Exit code 1 when a test fails.
 """
+import atexit
 import contextlib
 import copy
 import io
 import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -18,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "skills", "github-demo-video", "tools")
 TEMPLATE = os.path.join(ROOT, "skills", "github-demo-video", "templates", "coherence.example.json")
 os.environ["GITHUB_DEMO_STUDIO_HOME"] = tempfile.mkdtemp(prefix="gds-coherence-home-")
+atexit.register(shutil.rmtree, os.environ["GITHUB_DEMO_STUDIO_HOME"], True)
 sys.dont_write_bytecode = True
 sys.path.insert(0, TOOLS)
 import coherence as coh  # noqa: E402
