@@ -41,7 +41,8 @@ Ce repository contient le « Studio démos GitHub » de Thierry Madkaud (SE GitH
 ## Avant de proposer une pull request
 
 - `python dev/check.py` doit afficher `OK` (frontmatter, JSON, Python, `node --check`, lexique des modèles, tests de
-  la logique du canvas `dev/test_launch.mjs`, test de bout en bout du canvas `dev/e2e_canvas.mjs`).
+  la logique du canvas `dev/test_launch.mjs`, test de bout en bout du canvas `dev/e2e_canvas.mjs`, tests de la fiche de cohérence
+  `dev/test_coherence.py`).
 - Canvas modifié : ajouter les cas du changement à `dev/e2e_canvas.mjs` (la vraie extension avec un SDK simulé,
   `dev/harness/` ; chaque onglet, bouton et action ; `--headed` pour voir la page). Rien ne s'ouvre pendant le test :
   liens et dossiers vont dans un journal (`GITHUB_DEMO_STUDIO_OPEN_LOG`), le test de prononciation est simulé

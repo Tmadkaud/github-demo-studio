@@ -7,6 +7,7 @@ brief.json (written by the « Studio démos GitHub » canvas):
   {"id", "title", "scenario", "audience", "languages": ["fr","en"], "voices": {lang: voice},
    "slides": true, "voiceover": "with|without|both", "duration_tier": "1|3|5|15|30|30+",
    "environments": ["bassoon", ...], "environment_details": [...], "notes", "output_dir"}
+  optional, read by coherence.py init: "key_message", "features", "proofs", "narrative_sources".
 The project goes to ~/.copilot/github-demo-studio/runs/<id>/ (the brief's folder when it is already
 there); videos are published to output_dir (default ~/Downloads/<date>/<id>/). Idempotent.
 Prints the project path.

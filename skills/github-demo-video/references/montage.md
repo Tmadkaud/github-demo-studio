@@ -6,19 +6,23 @@
 { "id": "S1", "lang": "fr", "title": "Hyperautomatisation", "file": "EBC_Scenario1_Hyperautomatisation_FR.mp4",
   "footer": "Démo réelle sur github.com · repository de démonstration OctoCAT Supply (données fictives) · 26/11/2026",
   "scenes": [
-   {"type": "hook", "kicker": "SCÉNARIO 1 · …", "title": "…", "tagline": "…", "pills": ["GitHub Actions", "Agent merge"], "narration": "…"},
-   {"type": "clip", "clip": "s1_trigger.mp4", "kicker": "DANS GITHUB ACTIONS", "headline": "Un workflow échoue",
+   {"type": "hook", "plan": "hook", "kicker": "SCÉNARIO 1 · …", "title": "…", "tagline": "…", "pills": ["GitHub Actions", "Agent merge"], "narration": "…"},
+   {"type": "clip", "plan": "trigger", "clip": "s1_trigger.mp4", "kicker": "DANS GITHUB ACTIONS", "headline": "Un workflow échoue",
     "caption": "…", "narration": "…"},
-   {"type": "data", "kicker": "…", "title": "…", "rows": [{"label": "Claude · approche B", "value": "5 min 44 s", "note": "…"}],
+   {"type": "data", "plan": "figures", "kicker": "…", "title": "…", "rows": [{"label": "Claude · approche B", "value": "5 min 44 s", "note": "…"}],
     "footnote": "Source : timeline des pull requests #66 à #68, 25/11/2026.", "narration": "…"},
-   {"type": "text", "kicker": "…", "title": "…", "bullets": ["…", "…"], "narration": "…"},
-   {"type": "outro", "kicker": "À DEMANDER AU CLIENT", "title": "…?", "tagline": "…", "pills": ["…"], "narration": "Question pour vous : …"}
+   {"type": "text", "plan": "recap", "kicker": "…", "title": "…", "bullets": ["…", "…"], "narration": "…"},
+   {"type": "outro", "plan": "question", "kicker": "À DEMANDER AU CLIENT", "title": "…?", "tagline": "…", "pills": ["…"], "narration": "Question pour vous : …"}
   ] }
 ```
 
+- `plan` : id de la scène prévue dans la fiche de cohérence (`coherence.json`, [coherence.md](coherence.md)) ; même
+  valeur dans toutes les langues ; exigé par `coherence.py lint --stage storyboard`, ignoré par le rendu.
 - Champs de scène facultatifs : `edit` (clé des décisions de montage, sinon l'index de la scène),
   `pause_after` (secondes de silence ajoutées), `hint` (note de montage, non affichée).
-- `pills` d'un `outro` : « Nom · statut » affiche le statut en vert (« Copilot Autofix · GA »).
+- `pills` d'un `outro` : « Nom · statut » affiche le statut en vert (« Copilot Autofix · GA ») ; ce statut doit être
+  celui de la fiche de cohérence, sourcé et daté (contrôlé par `coherence.py lint`).
+- Scène `data` : sa source à l'écran (`footnote`), et ses chiffres sont des affirmations vérifiées de la fiche.
 - Titres de séquence (`kicker` + `headline`) sur une seule ligne : la taille se réduit au-delà de ~55 caractères ;
   viser 45 au plus.
 - Une vidéo sans slides : seulement des scènes `clip` (`variants.py noslides` dérive une version, à relire).
