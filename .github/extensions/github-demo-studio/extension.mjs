@@ -31,15 +31,19 @@ function toCanvasError(err) {
 }
 
 async function state() {
-    const [environments, runs, lex] = await Promise.all([studio.loadEnvironments(), studio.listRuns(), studio.loadLexicon()]);
-    return { environments, runs, voices: lex.voices, tiers: studio.TIERS, voiceover: studio.VOICEOVER, models: studio.MODELS, modes: studio.MODES,
-        langs: studio.LANGS, archivable: studio.ARCHIVABLE, dataRoot: studio.DATA_ROOT };
+    const [environments, runs, lex, settings] = await Promise.all([studio.loadEnvironments(), studio.listRuns(), studio.loadLexicon(), studio.loadSettings()]);
+    const envs = await Promise.all(environments.map(async (e) => ({ ...e, profile: await studio.profileStatus(e) })));
+    return { environments: envs, runs, voices: lex.voices, tiers: studio.TIERS, voiceover: studio.VOICEOVER, models: studio.MODELS, modes: studio.MODES,
+        langs: studio.LANGS, archivable: studio.ARCHIVABLE, access: studio.ACCESS.map(({ id, label, hint }) => ({ id, label, hint })),
+        profile_states: studio.PROFILE_STATES, report_langs: studio.REPORT_LANGS, settings, speech_endpoint: studio.speechEndpoint(),
+        speech_env: !!process.env.AZURE_SPEECH_ENDPOINT, delivery_root: studio.deliveryRoot(), accounts: studio.appAccounts(), dataRoot: studio.DATA_ROOT };
 }
 
 function runSummary(r) {
     const st = r.status || {};
     return { id: r.id, title: r.title, languages: r.languages, slides: r.slides, voiceover: r.voiceover, duration_tier: r.duration_tier, environments: r.environments,
         phase: st.phase, message: st.message, progress: st.progress, session: st.session || null, updated: st.updated, dir: r.dir,
+        needs_you: /^action requise/i.test(st.message || ""), coherence: st.coherence || null,
         output_dir: r.output_dir, outputs: (r.outputs || []).map((f) => f.path) };
 }
 
@@ -149,9 +153,10 @@ async function route(req, res, token) {
     const body = await readBody(req);
     switch (url.pathname) {
         case "/api/prompt": {
+            await studio.loadSettings();
             const brief = await studio.validateBrief(body.brief || {});
             const id = body.run_id || `${studio.today()}-${studio.slugify(brief.title)}`;
-            brief.output_dir = join(studio.DOWNLOADS, studio.today(), id);
+            brief.output_dir = studio.outputDir(id);
             return sendJson(res, 200, { prompt: studio.kickoffPrompt(brief, join(studio.RUNS, id)) });
         }
         case "/api/brief": {
@@ -171,12 +176,32 @@ async function route(req, res, token) {
             return sendJson(res, 200, { status });
         }
         case "/api/archive": {
-            const r = await studio.archiveRun(String(body.run_id || ""));
+            const r = await studio.archiveRun(String(body.run_id || ""), { force: body.force === true });
             emit("runs", {});
             return sendJson(res, 200, r);
         }
         case "/api/env":
             return sendJson(res, 200, await studio.saveEnvironment(body.env || {}));
+        case "/api/env-check": {
+            const check = await studio.checkEnvironment(String(body.id || ""));
+            emit("runs", {});
+            return sendJson(res, 200, check);
+        }
+        case "/api/profile-login":
+        case "/api/profile-check": {
+            const st = await studio.profileLogin(String(body.id || ""), { check: url.pathname === "/api/profile-check" });
+            emit("runs", {});
+            return sendJson(res, 200, st || {});
+        }
+        case "/api/settings": {
+            const s = await studio.saveSettings(body.settings || {});
+            emit("runs", {});
+            return sendJson(res, 200, s);
+        }
+        case "/api/speech-check":
+            return sendJson(res, 200, await studio.speechCheck(body.endpoint ? String(body.endpoint) : ""));
+        case "/api/doctor":
+            return sendJson(res, 200, await studio.doctor());
         case "/api/env-delete":
             return sendJson(res, 200, await studio.deleteEnvironment(String(body.id || "")));
         case "/api/term":
@@ -209,7 +234,7 @@ function watchRuns() {
     try {
         watcher = watch(studio.DATA_ROOT, { recursive: true }, (_ev, file) => {
             const f = String(file || "");
-            if (!/(status|brief|project)\.json$|environments\.json$|[\\/]out[\\/]/i.test(f)) return;
+            if (!/(status|brief|project|settings)\.json$|environments\.json$|[\\/]out[\\/]|^logins[\\/]/i.test(f)) return;
             clearTimeout(timer);
             timer = setTimeout(() => emit("runs", {}), 500);
         });
@@ -222,6 +247,7 @@ function ensureServer() {
     serverPromise ??= (async () => {
         await mkdir(studio.RUNS, { recursive: true });
         await studio.loadEnvironments();
+        await studio.loadSettings();
         studio.cleanPron().catch(() => {});
         const token = randomBytes(18).toString("hex");
         const srv = createServer((req, res) => {
@@ -262,7 +288,11 @@ const briefSchema = {
         voiceover: { type: "string", enum: studio.VOICEOVER.map((v) => v.id), description: "with (narrated, default), without (no voice-over), both." },
         duration_tier: { type: "string", enum: studio.TIERS.map((t) => t.id) },
         environments: { type: "array", items: { type: "string" }, description: "Ids from environments.json (get_state)." },
-        desktop_consent: { type: "boolean", description: "Thierry authorizes the production session to record automatically the window of a desktop-app environment (kind app, e.g. copilot-app) with window_rec: that window only, no sound." },
+        desktop_consent: { type: "boolean", description: "The user authorizes the production session to record automatically the window of a desktop-app environment (kind app, e.g. copilot-app) with window_rec: that window only, no sound." },
+        key_message: { type: "string", description: "Optional: key message of the demo (coherence sheet, references/coherence.md)." },
+        features: { description: "Optional: GitHub features to show, a list or one per line.", anyOf: [{ type: "string" }, { type: "array" }] },
+        proofs: { description: "Optional: proofs expected on screen, a list or one per line.", anyOf: [{ type: "string" }, { type: "array" }] },
+        narrative_sources: { description: "Optional: local paths or URLs of sales narrative sources, read at framing, never quoted in the video.", anyOf: [{ type: "string" }, { type: "array" }] },
         notes: { type: "string" },
     },
     required: ["title", "scenario", "languages", "duration_tier", "environments"],
@@ -282,7 +312,7 @@ const canvas = createCanvas({
     inputSchema: {
         type: "object",
         properties: {
-            tab: { type: "string", enum: ["new", "runs", "envs", "lex"], description: "Onglet affiché à l'ouverture." },
+            tab: { type: "string", enum: ["new", "runs", "envs", "lex", "settings"], description: "Onglet affiché à l'ouverture." },
         },
         additionalProperties: false,
     },
@@ -335,11 +365,11 @@ const canvas = createCanvas({
         },
         {
             name: "archive_run",
-            description: `Retire une production de la liste (dossier déplacé dans ${studio.ARCHIVE}) ; seulement aux phases ${studio.ARCHIVABLE.join(", ")}.`,
-            inputSchema: { type: "object", properties: { run_id: { type: "string" } }, required: ["run_id"], additionalProperties: false },
+            description: `Retire une production de la liste (dossier déplacé dans ${studio.ARCHIVE}) : phases ${studio.ARCHIVABLE.join(", ")} ; autre phase seulement avec force=true (production dont la session s'est arrêtée).`,
+            inputSchema: { type: "object", properties: { run_id: { type: "string" }, force: { type: "boolean" } }, required: ["run_id"], additionalProperties: false },
             handler: async (ctx) => {
                 try {
-                    const r = await studio.archiveRun(ctx.input.run_id);
+                    const r = await studio.archiveRun(ctx.input.run_id, { force: ctx.input.force === true });
                     emit("runs", {});
                     return r;
                 } catch (e) { throw toCanvasError(e); }
@@ -360,13 +390,38 @@ const canvas = createCanvas({
         },
         {
             name: "upsert_environment",
-            description: "Ajoute ou modifie un environnement de démo (id, label, kind repository|organization|enterprise|app|other, host, url, extra_urls, account, gh_env, content, permissions, app_project_id, local_path, edge_profile, default ; pour une app de bureau : app_id, window_title, observe blind|open, drive native-tools|computer-use, recorder).",
+            description: "Ajoute ou modifie un environnement de démo ; en modification, seuls les champs donnés changent (id, label, kind repository|organization|enterprise|app|other, host, url, extra_urls, account, gh_env, content, access read|contribute|maintain|admin, can_create, can_bypass, can_delete, permissions = précisions sur les droits, app_project_id, local_path, edge_profile, default ; pour une app de bureau : app_id, window_title, observe blind|open, drive native-tools|computer-use, recorder).",
             inputSchema: { type: "object", properties: { env: { type: "object" } }, required: ["env"], additionalProperties: false },
             handler: async (ctx) => {
                 try {
                     const e = await studio.saveEnvironment(ctx.input.env);
                     emit("runs", {});
                     return e;
+                } catch (e) { throw toCanvasError(e); }
+            },
+        },
+        {
+            name: "check_environment",
+            description: "Vérifie l'accès à un environnement avec le compte que la session de production utilisera (compte de l'app, préfixe gh, compte par défaut, puis gh auth login) : login, rôle réel (repository, organisation ou enterprise), écart avec les droits déclarés. Appels d'API en lecture seule.",
+            inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false },
+            handler: async (ctx) => {
+                try {
+                    const check = await studio.checkEnvironment(ctx.input.id);
+                    emit("runs", {});
+                    return check;
+                } catch (e) { throw toCanvasError(e); }
+            },
+        },
+        {
+            name: "save_settings",
+            description: "Réglages du Studio : name (prénom dans les consignes), report_language fr|en (comptes rendus), delivery_dir (chemin complet ; vide = Téléchargements), speech_endpoint (https://<ressource>.cognitiveservices.azure.com ; vide = pas de voice-over possible). Seuls les champs donnés changent.",
+            inputSchema: { type: "object", properties: { name: { type: "string" }, report_language: { type: "string", enum: Object.keys(studio.REPORT_LANGS) },
+                delivery_dir: { type: "string" }, speech_endpoint: { type: "string" } }, additionalProperties: false },
+            handler: async (ctx) => {
+                try {
+                    const s = await studio.saveSettings(ctx.input || {});
+                    emit("runs", {});
+                    return s;
                 } catch (e) { throw toCanvasError(e); }
             },
         },
@@ -380,8 +435,8 @@ const canvas = createCanvas({
         },
         {
             name: "focus",
-            description: "Affiche un onglet du canvas : new, runs, envs, lex.",
-            inputSchema: { type: "object", properties: { tab: { type: "string", enum: ["new", "runs", "envs", "lex"] } }, required: ["tab"], additionalProperties: false },
+            description: "Affiche un onglet du canvas : new, runs, envs, lex, settings.",
+            inputSchema: { type: "object", properties: { tab: { type: "string", enum: ["new", "runs", "envs", "lex", "settings"] } }, required: ["tab"], additionalProperties: false },
             handler: async (ctx) => {
                 emit("focus", { tab: ctx.input.tab });
                 return { focused: ctx.input.tab, listeners: sseClients.size };

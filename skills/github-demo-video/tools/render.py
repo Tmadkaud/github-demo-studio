@@ -160,7 +160,7 @@ def coherence_note(coh):
             + (f", dont : {errors[0]}" if errors else ""))
 
 
-REVIEW = " ; séquences de l'app filmées sans être regardées par l'agent : à valider par Thierry"
+REVIEW = " ; séquences de l'app filmées sans être regardées par l'agent : à valider avant diffusion"
 
 
 def write_readme(project, lex, coh=None):

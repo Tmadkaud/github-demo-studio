@@ -1,17 +1,20 @@
 # Instructions pour les agents (repository github-demo-studio)
 
-Ce repository contient le « Studio démos GitHub » de Thierry Madkaud (SE GitHub, FSI et secteur public, France) :
+Ce repository contient le « Studio démos GitHub », créé par Thierry Madkaud (SE GitHub, France) pour toute personne qui fait
+des démos GitHub :
 - `skills/github-demo-video/` : la skill qui produit les vidéos (déroulé dans `SKILL.md`, détails dans `references/`) ;
 - `.github/extensions/github-demo-studio/` : le canvas de la GitHub Copilot app ;
 - `dev/` : contrôles ; `install.ps1` : installation dans `~/.copilot`.
 
 ## Règles
 
-- Langue : documentation, textes du canvas et messages destinés à Thierry en français ; termes techniques gardés en
+- Langue : documentation, textes du canvas et messages destinés à l'utilisateur en français ; termes techniques gardés en
   anglais (pull request, merge, workflow, canvas, worktree…), jamais traduits (lexique : `skills/github-demo-video/lexicon/`).
 - Véracité : rien d'inventé ni d'estimé ; ce qui n'est pas vérifié s'écrit « à vérifier » ou « je ne sais pas ».
 - Jamais dans le repository : runs, vidéos, enregistrements, `environments.json`, jetons, profils Edge, données de
   clients. Ils vivent dans `~/.copilot/github-demo-studio/` et `%LOCALAPPDATA%\github-demo-studio\`.
+- Rien de personnel dans le code ni la doc : environnements, comptes, endpoint Azure Speech et chemins vivent dans les
+  données de chacun (`settings.json`, `environments.json`) ; exemples et tests avec des comptes et données fictifs.
 - Aucune UI interne GitHub (barre staff, « Internal only », noms de code) dans les vidéos, captures ou exemples.
 - `SKILL.md` : `name` = nom du dossier ; `description` de 1024 caractères au plus (au-delà, la skill n'apparaît plus
   dans les sessions de l'app : constaté le 01/12/2026).

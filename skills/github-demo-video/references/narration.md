@@ -78,4 +78,5 @@ Toutes ces voix acceptent `<lang>` pour en-US, es-ES, fr-FR, pt-BR et pt-PT (lis
 Voix HD `*:DragonHDLatestNeural` (fr, es, pt, en) disponibles sur la ressource, mais écartées le 30/11/2026 en
 français : fluidité 85 à 86 contre 92 pour Vivienne standard, narration 14 % plus longue.
 Authentification : jeton Azure AD (`az account get-access-token --scope https://cognitiveservices.azure.com/.default`),
-point de terminaison `https://cog-3eu6xrromhfdq.cognitiveservices.azure.com` (ou `AZURE_SPEECH_ENDPOINT`).
+point de terminaison des réglages du Studio (onglet Réglages du canvas, `settings.json`), ou `AZURE_SPEECH_ENDPOINT` ;
+sans endpoint, seules les versions sans voice-over se rendent.

@@ -4,7 +4,7 @@ Use it for what the agent cannot film itself and the automatic off-browser take 
 references/hors-navigateur.md) cannot cover: menus, settings or the model picker of the GitHub Copilot app (no app
 tool opens them), or a Clipchamp picker that does not respond. Computer Use refuses the app (built-in safety policy,
 verified on 25/11 and 30/11/2026) and the PC locks after 15 min without activity (Intune). Those scenes are recorded
-by Thierry while he follows a click-by-click run sheet ("tournage à deux", references/tournage.md), then imported here.
+by the user while following a click-by-click run sheet ("tournage à deux", references/tournage.md), then imported here.
 
   python import_recording.py <projet> <recording.mp4> --name app_sessions.mp4
          [--start 2.5] [--end 48] [--crop x,y,w,h] [--max-width 2560] [--overwrite] [--no-ocr]

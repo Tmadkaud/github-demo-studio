@@ -27,7 +27,7 @@ steps [{scene, label, match: {tool, args}} or {scene, label, mark}; scene null =
 "storyboard" (one recording for several videos), "lead" and "tail", "at": "start" (anchor on the start of the call,
 e.g. a long create_session), "max" (seconds kept, default --max-step) and "speed" (1 to 2.5: playback rate of the
 segment, kept as such in the versions without voice-over); match {"tool": "@prompt"} = the next prompt typed by
-a person in the scene, e.g. the first message of a Project created by Thierry during the take], lead, tail,
+a person in the scene, e.g. the first message of a Project created by the user during the take], lead, tail,
 stop_latency. Stage "session_id": "self" (or the producing session id) = takes driven by the producing conversation.
 Marks for takes without window_rec (epoch ms from JavaScript Date.now() inside the Computer Use evaluation when possible):
   rec_start  just after the click on Clipchamp's "Share" (recording started)

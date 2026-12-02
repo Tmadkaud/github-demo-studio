@@ -171,7 +171,7 @@ def run(timeline_path, video_path, qa_dir, forbidden=None, ocr=True):
     for k, (tt, l) in enumerate(shots):
         out = os.path.join(qa_dir, f"{name}_qa_{k}.png")
         if any(a <= tt <= b for a, b in blind):
-            paths.append(placeholder(out, "Prise automatique de l'app : image non regardée par l'agent\nà vérifier par Thierry dans la vidéo"))
+            paths.append(placeholder(out, "Prise automatique de l'app : image non regardée par l'agent\nà vérifier dans la vidéo"))
             labels.append(f"{l}  t={tt:.2f}s  (blind)")
             continue
         paths.append(grab(video_path, tt, out))
@@ -189,7 +189,7 @@ def run(timeline_path, video_path, qa_dir, forbidden=None, ocr=True):
     status = "OK" if not problems else "PROBLEMS: " + " | ".join(problems)
     sound = (f"speech {lv['speech_rms_dbfs']} dBFS, mean {vd.get('mean_volume_db')} dB, longest silence {lv['longest_silence_s']} s"
              if voiced else f"no voice-over, max {vd.get('max_volume_db')} dB")
-    review = f", {len(blind)} blind scene(s) not read (Thierry checks them)" if blind else ""
+    review = f", {len(blind)} blind scene(s) not read (the user checks them)" if blind else ""
     print(f"QA {name}: {dur:.1f} s (timeline {expected:.1f} s), {sound}, OCR hits {len(hits)}{review} -> {status}")
     return summary
 

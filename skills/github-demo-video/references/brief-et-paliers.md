@@ -7,7 +7,7 @@
  "id": "2026-12-02-agents-paralleles",
  "created": "2026-12-02T09:30:00+01:00",
  "title": "Agents en parallèle",
- "scenario": "Texte libre de Thierry : contexte client, message clé, ce qu'il faut prouver.",
+ "scenario": "Texte libre de l'utilisateur : contexte client, message clé, ce qu'il faut prouver.",
  "audience": "CTO d'une banque, équipe plateforme",
  "languages": ["fr", "en"],
  "voices": {"fr": "fr-FR-VivienneMultilingualNeural", "en": "en-US-AvaMultilingualNeural"},
@@ -15,7 +15,7 @@
  "slides": true,
  "voiceover": "with",
  "duration_tier": "3",
- "environments": ["bassoon", "aniakea"],
+ "environments": ["demo-repo", "copilot-app"],
  "environment_details": [ { "...": "copie des fiches de environments.json au lancement" } ],
  "desktop_consent": false,
  "notes": "Contraintes, éléments à éviter, date de l'événement…",
@@ -23,7 +23,7 @@
  "features": ["Copilot coding agent", "Rulesets"],
  "proofs": ["Les trois pull requests côte à côte", "La review humaine exigée par le ruleset"],
  "narrative_sources": ["<chemin local ou URL du pitch>"],
- "output_dir": "C:\\Users\\tmadkaud\\Downloads\\2026-12-02\\2026-12-02-agents-paralleles"
+ "output_dir": "C:\\Users\\<utilisateur>\\Downloads\\2026-12-02\\2026-12-02-agents-paralleles"
 }
 ```
 
@@ -34,7 +34,7 @@
     au cadrage ;
   - `proofs` : ce qui doit être visible à l'écran (liste, ou une par ligne) ; chaque preuve devient une étape de la
     fiche, montrée par une scène filmée ;
-  - `narrative_sources` : sources du discours de vente de Thierry (chemins locaux ou URL : pitch, deck, battlecard),
+  - `narrative_sources` : sources du discours de vente de l'utilisateur (chemins locaux ou URL : pitch, deck, battlecard),
     lues au cadrage, jamais copiées dans le repository de la skill ni dans un livrable ; internes par défaut.
 - `languages` : codes du lexique (`fr`, `en`, `es`, `pt`). Une vidéo par langue et par storyboard ; la structure
   des scènes est **identique** dans toutes les langues (mêmes clips, mêmes décisions de montage).
@@ -76,19 +76,42 @@ filmées à vitesse ×1 + 1,2 s par séquence, et 4 à 8 s par carte de titre (S
 Fiches dans `~/.copilot/github-demo-studio/environments.json` (gérées par le canvas, champ `default` = présélectionné) :
 
 ```json
-{ "id": "bassoon", "label": "OctoCAT Supply (bassoon) + Project #4574", "kind": "repository",
-  "host": "github.com", "url": "https://github.com/octodemo/octocat_supply-symmetrical-bassoon",
-  "extra_urls": ["https://github.com/orgs/octodemo/projects/4574/views/1"], "account": "Tmadkaud",
+{ "id": "demo-repo", "label": "OctoCAT Supply (démo) + Project #12", "kind": "repository",
+  "host": "github.com", "url": "https://github.com/my-org/octocat-supply",
+  "extra_urls": ["https://github.com/orgs/my-org/projects/12/views/1"], "account": "my-login",
   "gh_env": "", "content": "rempli (données fictives)",
-  "permissions": "Écriture : ce repository et le Project #4574 seulement. Le reste de l'organisation octodemo : lecture seule.",
-  "app_project_id": "48af413a-54e8-4859-8930-cf598f8a47a5", "local_path": "C:\\Users\\tmadkaud\\source\\repos\\octocat_supply-symmetrical-bassoon",
-  "edge_profile": "bassoon", "default": true }
+  "access": "contribute", "can_create": false, "can_bypass": false, "can_delete": false,
+  "permissions": "Écriture : ce repository et le Project #12 seulement ; le reste de l'organisation en lecture seule.",
+  "app_project_id": "<id du repository dans la GitHub Copilot app>", "local_path": "",
+  "edge_profile": "demo-repo", "default": true,
+  "check": { "at": "2026-12-03T08:00:00Z", "ok": true, "login": "my-login", "via": "compte my-login de l'app",
+             "scope": "repo", "level": "push", "level_label": "Write", "warning": "" } }
 ```
 
-- `gh_env` : préfixe pour `gh` quand le compte n'est pas celui par défaut (ex. GHE.com :
-  `GH_HOST=aniakea-eu.ghe.com GH_TOKEN=$env:COPILOT_GH_ACCOUNT_...`). Sous PowerShell, définir `$env:GH_HOST` et `$env:GH_TOKEN`.
+- `account` : login GitHub de l'environnement. La session de production et « Vérifier l'accès » (canvas) utilisent le
+  compte de la GitHub Copilot app pour cet hôte et ce login (variable `COPILOT_GH_ACCOUNT_<hôte>_<login>`), sinon le
+  compte par défaut de l'app (même hôte), sinon la connexion de `gh` sur le PC (`gh auth login`). Vide = compte par
+  défaut de l'app.
+- `access` : droits de la session de production dans l'environnement :
+  - `read` : lecture seule ;
+  - `contribute` : issues, branches, pull requests, commentaires ; ni push sur la branche par défaut, ni réglage ;
+  - `maintain` : en plus, fusionner, labels, Projects, workflows ; ni réglage de sécurité, ni ruleset ;
+  - `admin` : en plus, réglages du repository ou de l'organisation (fonctionnalités, sécurité) ;
+  - vide : non précisés (fiches d'avant le 03/12/2026) ; seul `permissions` compte alors.
+  `can_create` (créer repositories, organisations, données), `can_bypass` (contourner les rulesets, push direct sur la
+  branche par défaut), `can_delete` (supprimer ce qu'elle a créé) : autorisations en plus. `permissions` : précisions
+  en texte libre. Au-delà : demander à l'utilisateur, ou mettre en scène et le déclarer dans la fiche de cohérence.
+- `check` : dernier « Vérifier l'accès » du canvas : login, rôle réel (repository : Read, Triage, Write, Maintain,
+  Admin ; organisation et enterprise : Member, Owner), `warning` quand le rôle réel est sous les droits déclarés ou que
+  le login n'est pas celui de la fiche. Effacé quand l'hôte, l'URL, le compte ou `gh_env` changent.
+
+- `gh_env` (facultatif) : préfixe pour `gh` quand le compte n'est pas celui par défaut (ex. GHE.com :
+  `GH_HOST=<tenant>.ghe.com GH_TOKEN=$env:COPILOT_GH_ACCOUNT_...`). Sous PowerShell, définir `$env:GH_HOST` et `$env:GH_TOKEN`.
 - `edge_profile` : nom du profil Edge de tournage (`%LOCALAPPDATA%\github-demo-studio\profiles\<nom>`), connecté
-  une fois par l'utilisateur avec `capture/login.mjs` ; un profil par hôte et par compte.
+  une fois par l'utilisateur, lui-même (mot de passe, SSO, MFA) : canvas, « Connecter le profil de tournage »
+  (`capture/login.mjs`) ; « Vérifier le profil » = `login.mjs --check`, sans fenêtre. Un profil par hôte et par compte.
+  Dernier état : `~/.copilot/github-demo-studio/logins/<id>.log`. Un profil ouvert par Edge (une production filme) n'est
+  jamais rouvert par le canvas.
 - `app_project_id` : id du repository dans la GitHub Copilot app (pour `create_session` / `open_issue_session`).
 - **App de bureau** (`kind: "app"`, scènes hors navigateur, [hors-navigateur.md](hors-navigateur.md)) :
   - champs :
@@ -99,7 +122,7 @@ Fiches dans `~/.copilot/github-demo-studio/environments.json` (gérées par le c
     - `drive` : `native-tools` (outils de l'app depuis une conversation de scène) ou `computer-use` ;
     - `recorder` : `window_rec` (depuis le 01/12/2026 ; `clipchamp` pour les fiches plus anciennes).
   - Fiche `copilot-app` créée le 30/11/2026.
-  - Brief : `desktop_consent: true` quand Thierry autorise, dans le canvas, l'enregistrement automatique de la
+  - Brief : `desktop_consent: true` quand l'utilisateur autorise, dans le canvas, l'enregistrement automatique de la
     fenêtre. Sans cette autorisation, la session demande avant d'enregistrer, ou met « à filmer ».
 - Environnement vide (« partir de zéro ») : créer org/repository/données fictives dans le plan, avec des noms
   explicites (`demo-…`), et les lister dans le README de livraison (ce qui a été créé, à supprimer ou non).

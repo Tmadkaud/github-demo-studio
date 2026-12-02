@@ -34,7 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import load_json, save_json  # noqa: E402
 from lexicon import LEXICON, USER_LEXICON, Lexicon, _squash  # noqa: E402
 from pron_tune import STT_LOCALE, assess, norm, recognize, synth  # noqa: E402
-from tts import DEFAULT_ENDPOINT  # noqa: E402
+from tts import DEFAULT_ENDPOINT, require_endpoint  # noqa: E402
 
 FLUENCY_DROP = 3.0
 
@@ -124,8 +124,9 @@ def main():
     ap.add_argument("--apply", choices=["skill", "user"])
     ap.add_argument("--from", dest="from_file", help="earlier --out file: recompute the choice without synthesis")
     ap.add_argument("--out")
-    ap.add_argument("--endpoint", default=os.environ.get("AZURE_SPEECH_ENDPOINT", DEFAULT_ENDPOINT))
+    ap.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     a = ap.parse_args()
+    a.endpoint = require_endpoint(a.endpoint)
     lex = Lexicon()
     by_name = {t["t"]: t for t in lex.terms}
     if a.from_file:

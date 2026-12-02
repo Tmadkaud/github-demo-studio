@@ -22,8 +22,9 @@ partir d'un scénario et de façon répétable :
 
 ## Installation (Windows)
 
-Prérequis : GitHub Copilot app, Git, Node.js 20 ou plus (exigé par Playwright 1.65 ; testé avec 26), Python 3
-(testé avec 3.13), Microsoft Edge, Azure CLI connecté (`az login`) pour la voix.
+Prérequis : GitHub Copilot app, Git, GitHub CLI (`gh`), Node.js 20 ou plus (exigé par Playwright 1.65 ; testé avec 26),
+Python 3 (testé avec 3.13), Microsoft Edge ; pour le voice-over, Azure CLI connecté (`az login`) et une ressource
+Azure Speech. Le canvas les vérifie (onglet Réglages, « Prérequis de ce PC »).
 
 ```powershell
 git clone https://github.com/Tmadkaud/github-demo-studio.git
@@ -43,10 +44,40 @@ Mise à jour : `git pull` dans ce clone (mode lien) ; en mode copie, relancer `i
 du clone principal quand elle crée une session sur le repository (« merge origin/main: Fast-forward », constaté le
 01/12/2026).
 
+## Premiers pas (pour toi ou un collègue)
+
+Chacun travaille avec ses propres réglages, comptes GitHub et environnements : ils restent sur son PC
+(`~/.copilot/github-demo-studio`), jamais dans ce repository.
+
+1. Accès : le repository est privé ; demander une invitation à son propriétaire. Puis installation (ci-dessus).
+2. Ouvrir le canvas « Studio démos GitHub » depuis le menu des canvas d'une conversation de l'app.
+3. Onglet **Réglages** :
+   - prénom (utilisé dans les consignes des sessions de production), langue des comptes rendus, dossier de livraison ;
+   - endpoint Azure Speech : sa propre ressource Azure Speech (domaine personnalisé
+     `https://<ressource>.cognitiveservices.azure.com`), ou une ressource partagée sur laquelle son compte `az` a le
+     rôle « Cognitive Services Speech User » ; « Tester la voix » le vérifie. Sans endpoint : vidéos sans voice-over ;
+   - « Comptes GitHub de l'app » : les comptes ajoutés dans la GitHub Copilot app, y compris GHE.com ; les sessions de
+     production les utilisent avec `gh` ;
+   - « Prérequis de ce PC » : tout doit être OK, sauf Azure CLI et Azure Speech pour qui ne fait que des vidéos sans
+     voice-over.
+4. Onglet **Environnements** : ajouter son repository, son organisation ou son enterprise (URL, hôte, compte, droits de
+   la session de production, repository dans l'app pour travailler dans un worktree), puis :
+   - « Vérifier l'accès » : le login et le rôle réel avec ce compte (lecture seule) ; un écart avec les droits déclarés
+     est signalé ;
+   - « Connecter le profil de tournage » : une fenêtre Edge s'ouvre sur la page de connexion ; on s'y connecte soi-même
+     (mot de passe, SSO, MFA) ; le Studio ne voit jamais les identifiants ; « Vérifier le profil » contrôle la session
+     sans fenêtre.
+   La fiche « GitHub Copilot app (ce PC) » est livrée (démos de l'app elle-même) ; la supprimer si inutile.
+5. Onglet **Nouvelle démo** : décrire le scénario (et, si on les connaît, le message clé, les features et les preuves
+   attendues), choisir langues, slides, voice-over, durée et environnements, puis « Aperçu du prompt » et « Lancer la
+   production ». Suivi dans **Productions** : « action requise » quand la session attend quelque chose de toi (une
+   connexion SSO, par exemple).
+
 ## Utilisation
 
 Ouvrir le canvas « Studio démos GitHub », remplir le brief, puis « Lancer la production ». Une session de l'app suit
-la skill, met à jour l'onglet Productions et publie les vidéos dans `~/Downloads/<date>/<id>/`.
+la skill, met à jour l'onglet Productions et publie les vidéos dans le dossier de livraison des réglages
+(Téléchargements par défaut) : `<dossier>/<date>/<id>/`.
 
 - Le canvas s'ouvre depuis le menu des canvas de n'importe quelle conversation, une simple conversation suffit. Une
   session sur ce repository crée un worktree à chaque fois : la réserver au travail sur le Studio lui-même.
@@ -92,19 +123,25 @@ la skill, met à jour l'onglet Productions et publie les vidéos dans `~/Downloa
 
 ## Données (hors repository)
 
-- `~/.copilot/github-demo-studio/` : `environments.json`, runs (un dossier par brief), productions retirées de la liste
-  (`archive/`), lexique personnel (`lexicon.user.json`), sauvegardes de l'installation.
+- `~/.copilot/github-demo-studio/` : `settings.json` (réglages), `environments.json`, runs (un dossier par brief),
+  productions retirées de la liste (`archive/`), états des profils de tournage (`logins/`), lexique personnel
+  (`lexicon.user.json`), sauvegardes de l'installation.
 - `%LOCALAPPDATA%\github-demo-studio\` : dépendances, moteurs par checkout, profils Edge connectés. Un dossier
   `engines\<id>` contient un lien vers les dépendances partagées : le supprimer avec `cmd /c rmdir /s /q <dossier>`,
   qui ne suit pas les liens.
-- Vidéos livrées : `~/Downloads/<date>/<id>/`.
+- Vidéos livrées : `<dossier de livraison>/<date>/<id>/` (Téléchargements par défaut).
 
 ## Limites connues
 
 - Windows seulement (junctions, `window_rec`, chemins `%LOCALAPPDATA%`).
-- Environnements livrés avec le canvas (`studio.mjs`) : ceux de Thierry (repository bassoon, GitHub Copilot app) ;
-  un autre contributeur les adapte dans l'onglet Environnements.
-- Voix : ressource Azure Speech de Thierry par défaut (`AZURE_SPEECH_ENDPOINT` pour une autre), avec `az login`.
+- Environnement livré avec le canvas : la GitHub Copilot app seulement ; chacun ajoute ses repositories, organisations
+  et enterprises (onglet Environnements), avec ses comptes.
+- Voix : une ressource Azure Speech avec domaine personnalisé et `az login` (onglet Réglages ; `AZURE_SPEECH_ENDPOINT`
+  la remplace) ; sans elle, vidéos sans voice-over seulement.
+- Comptes : la vérification d'accès utilise les comptes que la GitHub Copilot app donne aux extensions
+  (`GH_TOKEN`, `COPILOT_GH_ACCOUNT_<hôte>_<login>`, constaté le 02/12/2026), sinon `gh auth login`.
+- Démos de la GitHub Copilot app elle-même : Computer Use refuse l'app (règle de sécurité intégrée, constatée sur le PC
+  de Thierry) ; ces séquences sont filmées sans être regardées par l'agent et finissent « à valider ».
 - Remotion : gratuit pour un particulier ou une entreprise de 3 personnes au plus ; au-delà, une Company License est
   exigée (remotion.dev/pricing, consulté le 01/12/2026). À clarifier pour un usage chez GitHub / Microsoft.
 - Versions espagnole et portugaise : relecture par un locuteur natif avant une diffusion externe.

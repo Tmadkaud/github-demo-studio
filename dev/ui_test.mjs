@@ -49,12 +49,12 @@ try {
     check("prompt : plus l'ancienne consigne", !p.includes("Snipping Tool"));
     await page.check("#desktopConsent");
     p = await preview();
-    check("prompt : autorisation donnée", p.includes("Autorisation de Thierry pour cette production") && p.includes("« GitHub Copilot »"));
+    check("prompt : autorisation donnée", /Autorisation de .+ pour cette production/.test(p) && p.includes("« GitHub Copilot »"));
     await page.screenshot({ path: join(out, "ui_new_app.png"), fullPage: true });
     await appCard.click();
     check("bloc masqué sans l'app", !(await page.isVisible("#desktopBox")));
     p = await preview();
-    check("prompt sans l'app", p.includes("l'environnement copilot-app n'est pas dans le brief") && !p.includes("Autorisation de Thierry"));
+    check("prompt sans l'app", p.includes("l'environnement copilot-app n'est pas dans le brief") && !/Autorisation de /.test(p));
 
     await page.click("nav button[data-tab=envs]");
     await page.waitForSelector("#envList .card");

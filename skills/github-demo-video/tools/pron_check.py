@@ -25,7 +25,7 @@ from xml.sax.saxutils import escape
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lexicon import Lexicon  # noqa: E402
 from pron_tune import CARRIER, STT_LOCALE, assess, norm, recognize, speak, synth, tail_after_first_gap  # noqa: E402
-from tts import DEFAULT_ENDPOINT  # noqa: E402
+from tts import DEFAULT_ENDPOINT, require_endpoint  # noqa: E402
 
 
 def variants(lex, lang, term, say):
@@ -51,8 +51,9 @@ def main():
     ap.add_argument("--say", help="respelling to test (one term), instead of the lexicon's say_<lang>")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--save-audio")
-    ap.add_argument("--endpoint", default=os.environ.get("AZURE_SPEECH_ENDPOINT", DEFAULT_ENDPOINT))
+    ap.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     a = ap.parse_args()
+    a.endpoint = require_endpoint(a.endpoint)
     lex = Lexicon()
     info = lex.lang(a.lang)
     voice = a.voice or info["voice"]

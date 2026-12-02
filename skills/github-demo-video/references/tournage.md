@@ -16,7 +16,7 @@ actionnée ni observée par l'agent :
 - Première fois : `node <skill>\capture\login.mjs <profil> <url de l'hôte> <status.log>` ouvre
   une fenêtre Edge visible ; **l'utilisateur se connecte lui-même** (SSO, MFA…). Le script attend la session
   (45 min max) puis se ferme. Si personne n'est là (autopilot de nuit), noter le blocage et filmer le reste.
-- Profils qui contiennent une session : à supprimer quand Thierry le demande (le signaler dans le compte rendu).
+- Profils qui contiennent une session : à supprimer quand l'utilisateur le demande (le signaler dans le compte rendu).
 
 ## Séquence filmée : tours\<clip>.json
 
@@ -60,7 +60,7 @@ réglages, model picker, clic droit, onglets du panneau de droite : aucun outil 
 l'enregistreur automatique échoue. Computer Use refuse l'app (« actions are blocked for this application by built-in
 safety policy », vérifié le 25/11 et le 30/11/2026 ; Computer Use 0.1.97, aucun réglage pour le lever) et l'écran se
 verrouille après 15 min d'inactivité (Intune). Ne pas contourner le refus : pas de capture de l'écran de l'app par
-l'agent (ffmpeg, outil de capture) ; seule la prise automatique autorisée par Thierry (`desktop_consent`), montée à
+l'agent (ffmpeg, outil de capture) ; seule la prise automatique autorisée par l'utilisateur (`desktop_consent`), montée à
 l'aveugle, est permise.
 
 1. **Déroulé** `<projet>\tournage-app.md`, une section par séquence :
@@ -71,7 +71,7 @@ l'aveugle, est permise.
      (`navigate_to`, `open_canvas`, `create_session`, `send_session_message`) ;
    - à ne pas filmer : barre latérale avec des noms de clients ou de sessions personnelles (la replier ou recadrer),
      liste complète des modèles (« Internal only »), noms de code (« HydraFusion »), notifications.
-2. **Enregistrement** : Thierry enregistre avec Snipping Tool (mode Record, zone = fenêtre de l'app), une séquence par
+2. **Enregistrement** : l'utilisateur enregistre avec Snipping Tool (mode Record, zone = fenêtre de l'app), une séquence par
    fichier, avec 2 ou 3 s avant et après.
 3. **Import** : `python tools/import_recording.py <projet> <fichier.mp4> --name app_<séquence>.mp4 [--start A --end B]
    [--crop x,y,w,h]` : clip 30 i/s sans son, planche horodatée (`build\sheets`), OCR des chaînes interdites (code 2 s'il
@@ -79,7 +79,7 @@ l'aveugle, est permise.
 4. **Montage** : comme les autres clips ; les coordonnées des `edits` sont des pixels du clip importé (les lire sur la
    planche). Légende réelle, par exemple « Filmé dans la GitHub Copilot app ».
 
-En l'absence de Thierry (autopilot) : préparer le déroulé et tout le reste, mettre le statut `à filmer` avec la liste des
+En l'absence de l'utilisateur (autopilot) : préparer le déroulé et tout le reste, mettre le statut `à filmer` avec la liste des
 séquences de l'app à enregistrer, et ne pas livrer comme définitive une vidéo dont une séquence de l'app manque.
 
 ## Cas particuliers

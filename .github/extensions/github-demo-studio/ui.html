@@ -63,6 +63,13 @@ button.b:hover { background: var(--accent-muted); }
 button.primary { background: var(--ok); border-color: var(--ok); color: var(--color-white, #fff); font-weight: 600; }
 button.primary:hover { filter: brightness(1.08); background: var(--ok); }
 button.small { padding: 2px 8px; font-size: 12px; }
+.pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+nav .count.warn { background: var(--warn-muted); color: var(--warn); }
+nav .count[hidden] { display: none; }
+.warnbox { margin-top: 8px; padding: 6px 10px; border-radius: 6px; background: var(--warn-muted); border: 1px solid var(--warn); font-size: 12px; }
+.warnbox[hidden] { display: none; }
+ul.doctor { list-style: none; padding: 0; margin: 8px 0 0; }
+ul.doctor li { padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
 button.b.armed { background: var(--err); border-color: var(--err); color: var(--color-white, #fff); font-weight: 600; }
 button:disabled { opacity: .55; cursor: default; }
 .banner { margin: 12px 0; padding: 8px 12px; border-radius: 6px; display: none; white-space: pre-wrap; }
@@ -96,9 +103,10 @@ audio { height: 32px; vertical-align: middle; }
 </header>
 <nav>
   <button data-tab="new" class="on">Nouvelle démo</button>
-  <button data-tab="runs">Productions <span class="count" id="runCount">0</span></button>
+  <button data-tab="runs">Productions <span class="count" id="runCount">0</span> <span class="count warn" id="actionCount" hidden title="Productions qui attendent une action de ta part"></span></button>
   <button data-tab="envs">Environnements</button>
   <button data-tab="lex">Lexique</button>
+  <button data-tab="settings">Réglages</button>
 </nav>
 <main>
 <div id="banner" class="banner"></div>
@@ -114,6 +122,21 @@ audio { height: 32px; vertical-align: middle; }
       <input type="text" id="audience" placeholder="Ex. CTO et responsables plateforme, banque" />
     </div>
   </div>
+  <label class="f" for="key_message">Message clé <span class="help">(facultatif)</span></label>
+  <input type="text" id="key_message" maxlength="300" placeholder="Ex. Les alertes de sécurité se corrigent avant la mise en production, sans ralentir les équipes." />
+  <div class="row">
+    <div>
+      <label class="f" for="features">Features GitHub à montrer <span class="help">(facultatif, une par ligne)</span></label>
+      <textarea id="features" rows="3" placeholder="Ex. Copilot Autofix&#10;CodeQL default setup"></textarea>
+    </div>
+    <div>
+      <label class="f" for="proofs">Preuves attendues à l'écran <span class="help">(facultatif, une par ligne)</span></label>
+      <textarea id="proofs" rows="3" placeholder="Ex. l'alerte passe à « Fixed » dans l'onglet Security"></textarea>
+    </div>
+  </div>
+  <label class="f" for="narrative_sources">Sources de discours <span class="help">(facultatif, une par ligne : chemin local ou URL)</span></label>
+  <textarea id="narrative_sources" rows="2" placeholder="Ex. C:\Users\moi\Documents\pitch-securite.pptx"></textarea>
+  <div class="help">Lues au cadrage pour aligner la vidéo sur le discours de vente, jamais citées ni copiées dans la vidéo. Ce qui reste vide est déduit du scénario, et la fiche de cohérence le dit.</div>
 
   <label class="f">Langues</label>
   <div class="chips" id="langs"></div>
@@ -134,6 +157,7 @@ audio { height: 32px; vertical-align: middle; }
     <button data-v="both">Les deux</button>
   </div>
   <div class="help" id="voiceoverHelp"></div>
+  <div class="warnbox" id="voiceWarn" hidden></div>
 
   <label class="f">Durée approximative</label>
   <div class="seg" id="tiers"></div>
@@ -191,7 +215,7 @@ audio { height: 32px; vertical-align: middle; }
     <div><label class="f" for="e_host">Hôte</label><input type="text" id="e_host" placeholder="github.com ou xxx.ghe.com" /></div>
     <div><label class="f" for="e_url">URL principale</label><input type="text" id="e_url" /></div>
     <div><label class="f" for="e_extra">Autres URL (séparées par des espaces)</label><input type="text" id="e_extra" /></div>
-    <div><label class="f" for="e_account">Compte GitHub</label><input type="text" id="e_account" /></div>
+    <div><label class="f" for="e_account">Compte GitHub</label><input type="text" id="e_account" list="accountList" placeholder="vide : compte par défaut de l'app" /><datalist id="accountList"></datalist></div>
     <div><label class="f" for="e_gh">Préfixe gh (compte non par défaut)</label><input type="text" id="e_gh" placeholder="GH_HOST=… GH_TOKEN=$COPILOT_GH_ACCOUNT_…" /></div>
     <div><label class="f" for="e_app">Repository dans l'app (project_id)</label><input type="text" id="e_app" /></div>
     <div><label class="f" for="e_profile">Profil Edge de tournage</label><input type="text" id="e_profile" placeholder="par défaut : l'identifiant" /></div>
@@ -203,7 +227,14 @@ audio { height: 32px; vertical-align: middle; }
     <div><label class="f" for="e_drive">Pilotage</label><select id="e_drive"><option value="native-tools">Outils natifs de l'app (conversation de scène)</option><option value="computer-use">Computer Use (apps autorisées seulement)</option></select></div>
   </div>
   <label class="f" for="e_content">Contenu</label><input type="text" id="e_content" placeholder="Vide (partir de zéro) ou rempli (données fictives…)" />
-  <label class="f" for="e_perm">Droits et limites</label><input type="text" id="e_perm" placeholder="Ce que l'agent peut modifier, ce qui est en lecture seule" />
+  <div class="grid2">
+    <div><label class="f" for="e_access">Droits de la session de production</label><select id="e_access"></select><div class="help" id="e_accessHelp"></div></div>
+    <div><label class="f">Autorisé en plus</label>
+      <label class="chip" style="margin:2px 0"><input type="checkbox" id="e_create" /> Créer (repositories, organisations, données fictives)</label>
+      <label class="chip" style="margin:2px 0"><input type="checkbox" id="e_bypass" /> Contourner les rulesets (push direct sur la branche par défaut)</label>
+      <label class="chip" style="margin:2px 0"><input type="checkbox" id="e_delete" /> Supprimer ce qu'elle a créé</label></div>
+  </div>
+  <label class="f" for="e_perm">Précisions sur les droits</label><input type="text" id="e_perm" placeholder="Ex. écriture sur ce repository et le Project #12 seulement ; le reste de l'organisation en lecture seule" />
   <label class="chip" style="margin-top:12px"><input type="checkbox" id="e_default" checked /> Présélectionné dans les nouveaux briefs</label>
   <div class="btns"><button class="b primary" id="btnEnvSave">Enregistrer l'environnement</button><button class="b" id="btnEnvReset">Vider le formulaire</button></div>
 </section>
@@ -238,6 +269,27 @@ audio { height: 32px; vertical-align: middle; }
   <label class="f" for="lexSearch">Termes (<span id="lexCount">0</span>)</label>
   <input type="text" id="lexSearch" placeholder="Filtrer…" />
   <table style="margin-top:8px"><thead><tr><th>Terme et formes</th><th>Catégorie</th><th>Lecture fr</th><th>Lecture es</th><th>Lecture pt</th><th>Forme orale (EN)</th><th>Source</th><th></th></tr></thead><tbody id="lexBody"></tbody></table>
+</section>
+
+<section id="tab-settings" hidden>
+  <div class="grid2">
+    <div><label class="f" for="s_name">Ton prénom</label><input type="text" id="s_name" maxlength="40" placeholder="Ex. Camille" />
+      <div class="help">Dans les consignes des sessions de production (« à valider par … »). Vide : « l'utilisateur ».</div></div>
+    <div><label class="f" for="s_lang">Langue des comptes rendus</label><select id="s_lang"><option value="fr">Français</option><option value="en">Anglais</option></select>
+      <div class="help">Langue du compte rendu final de chaque production ; les vidéos ont leurs propres langues (brief).</div></div>
+    <div><label class="f" for="s_delivery">Dossier de livraison</label><input type="text" id="s_delivery" placeholder="Vide : Téléchargements" />
+      <div class="help" id="s_deliveryHelp"></div></div>
+    <div><label class="f" for="s_speech">Endpoint Azure Speech</label><input type="text" id="s_speech" placeholder="https://<ressource>.cognitiveservices.azure.com" />
+      <div class="help">Pour le voice-over et le test de prononciation : une ressource Azure Speech avec un domaine personnalisé ; ton compte <code>az login</code> doit y avoir le rôle Cognitive Services Speech User. Sans endpoint, choisis « Sans voice-over ».</div>
+      <div class="help" id="s_speechEnv" hidden>La variable AZURE_SPEECH_ENDPOINT est définie sur ce PC : elle remplace ce réglage.</div></div>
+  </div>
+  <div class="btns"><button class="b primary" id="btnSettingsSave">Enregistrer les réglages</button><button class="b" id="btnSpeech">Tester la voix</button></div>
+  <div id="speechOut"></div>
+  <h3 style="margin-top:22px">Comptes GitHub de l'app</h3>
+  <div class="help">Les comptes ajoutés dans la GitHub Copilot app : les sessions de production les utilisent avec gh, et « Vérifier l'accès » (onglet Environnements) aussi. Indique le compte de chaque environnement dans sa fiche.</div>
+  <div id="accounts"></div>
+  <h3 style="margin-top:22px">Prérequis de ce PC <button class="b small" id="btnDoctor">Vérifier</button></h3>
+  <div id="doctor"></div>
 </section>
 </main>
 
@@ -297,8 +349,9 @@ async function copyText(text) {
 }
 function tab(name) {
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
-  for (const t of ["new", "runs", "envs", "lex"]) $("tab-" + t).hidden = t !== name;
+  for (const t of ["new", "runs", "envs", "lex", "settings"]) $("tab-" + t).hidden = t !== name;
   if (name === "lex" && !lexicon) loadLexicon();
+  if (name === "settings" && !doctorDone) runDoctor();
 }
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => tab(b.dataset.tab)));
 
@@ -331,6 +384,9 @@ function renderSeg() {
     : "Uniquement des séquences filmées : l'accroche et la question finale passent dans la narration.";
   $("voiceover").querySelectorAll("button").forEach((b) => b.classList.toggle("on", form.voiceover === b.dataset.v));
   $("voiceoverHelp").textContent = ((S.voiceover || []).find((v) => v.id === form.voiceover) || {}).hint || "";
+  const noVoice = form.voiceover !== "without" && !S.speech_endpoint;
+  $("voiceWarn").hidden = !noVoice;
+  $("voiceWarn").textContent = noVoice ? "Aucun endpoint Azure Speech (onglet Réglages) : la narration ne pourra pas être générée. Renseigne-le, ou choisis « Sans voice-over »." : "";
   $("voices").hidden = form.voiceover === "without";
   $("voicesHelp").hidden = form.voiceover === "without";
   $("tiers").innerHTML = S.tiers.map((t) => `<button data-v="${t.id}" class="${t.id === form.duration_tier ? "on" : ""}">${esc(t.label)}</button>`).join("");
@@ -341,14 +397,14 @@ $("slides").querySelectorAll("button").forEach((b) => b.addEventListener("click"
 $("voiceover").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { form.voiceover = b.dataset.v; renderSeg(); }));
 function envMeta(e) {
   if (e.kind === "app") return `app de bureau · fenêtre « ${esc(e.window_title || "?")} » · ${e.observe === "open" ? "observable" : "prise aveugle"}`;
-  return `${esc(e.host)} · ${esc(e.account || "compte à préciser")}`;
+  return `${esc(e.host)} · ${esc(e.account || "compte par défaut de l'app")}`;
 }
 function renderEnvPick() {
   if (form.environments === null) form.environments = S.environments.filter((e) => e.default).map((e) => e.id);
   $("envPick").innerHTML = S.environments.map((e) => {
     const on = form.environments.includes(e.id);
     return `<div class="card pick ${on ? "on" : ""}" data-env="${esc(e.id)}"><h3><input type="checkbox" ${on ? "checked" : ""} tabindex="-1"/> ${esc(e.label)}</h3>
-      <div class="meta">${envMeta(e)}</div><p>${esc(e.content)}</p><p class="meta">${esc(e.permissions)}</p></div>`;
+      <div class="meta">${envMeta(e)}</div><p>${esc(e.content)}</p><p class="meta">${esc(e.permissions)}</p>${envPills(e)}</div>`;
   }).join("") || `<div class="empty">Aucun environnement : ajoute-en un dans l'onglet Environnements.</div>`;
   $("desktopBox").hidden = !S.environments.some((e) => e.kind === "app" && form.environments.includes(e.id));
   $("envPick").querySelectorAll(".card").forEach((c) => c.addEventListener("click", () => {
@@ -369,6 +425,7 @@ function renderWhere() {
 function collect() {
   return {
     title: $("title").value, scenario: $("scenario").value, audience: $("audience").value, notes: $("notes").value,
+    key_message: $("key_message").value, features: $("features").value, proofs: $("proofs").value, narrative_sources: $("narrative_sources").value,
     languages: form.languages, voices: Object.fromEntries(form.languages.map((l) => [l, form.voices[l] || (S.voices[l] || {}).voice])),
     slides: form.slides, voiceover: form.voiceover, duration_tier: form.duration_tier, environments: form.environments || [], pt_locale: form.pt_locale,
     desktop_consent: $("desktopConsent").checked,
@@ -376,6 +433,8 @@ function collect() {
 }
 function fillForm(b) {
   $("title").value = b.title || ""; $("scenario").value = b.scenario || ""; $("audience").value = b.audience || ""; $("notes").value = b.notes || "";
+  const lines = (v) => (Array.isArray(v) ? v.map((x) => (typeof x === "string" ? x : (x && (x.name || x.ref)) || "")) : [v || ""]).filter(Boolean).join("\n");
+  $("key_message").value = b.key_message || ""; $("features").value = lines(b.features); $("proofs").value = lines(b.proofs); $("narrative_sources").value = lines(b.narrative_sources);
   $("desktopConsent").checked = b.desktop_consent === true;
   form = { languages: b.languages || ["fr"], voices: b.voices || {}, slides: b.slides !== false,
     voiceover: ["with", "without", "both"].includes(b.voiceover) ? b.voiceover : "with", duration_tier: String(b.duration_tier || "3"),
@@ -415,23 +474,36 @@ $("btnLaunch").addEventListener("click", async () => {
 });
 
 // ---------- runs ----------
+const TERMINAL = ["brief", "terminé", "à valider", "à vérifier", "à filmer", "bloqué"];
+const needsYou = (st) => /^action requise/i.test(st.message || "") && !TERMINAL.includes(st.phase);
+function cohPill(c) {
+  if (!c) return "";
+  return c.ok ? ` <span class="pill ok" title="contrôle ${esc(c.stage || "")}">cohérence OK</span>`
+    : ` <span class="pill warn" title="${esc((c.problems || []).join("\n"))}">cohérence : ${Number(c.errors) || 0} problème(s)${c.stage && c.stage !== "final" ? " (" + esc(c.stage) + ")" : ""}</span>`;
+}
 const PHASE = { "terminé": "ok", "à vérifier": "warn", "à valider": "warn", "à filmer": "warn", "bloqué": "err", "brief": "", "lancement": "" };
 const VO = { with: "avec voice-over", without: "sans voice-over", both: "avec et sans voice-over" };
 function fmtDate(s) { if (!s) return ""; const d = new Date(s); return isNaN(d) ? s : d.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }); }
 function renderRuns() {
   $("runCount").textContent = S.runs.length;
+  const waiting = S.runs.filter((r) => needsYou(r.status || {})).length;
+  $("actionCount").hidden = !waiting;
+  $("actionCount").textContent = waiting ? `${waiting} action${waiting > 1 ? "s" : ""}` : "";
   if (!S.runs.length) { $("runs").innerHTML = `<div class="empty">Aucune production pour l'instant.</div>`; return; }
   $("runs").innerHTML = S.runs.map((r) => {
     const st = r.status || {};
     const cls = PHASE[st.phase] ?? "";
     const prog = typeof st.progress === "number" ? Math.round(st.progress * 100) : null;
+    const idle = !TERMINAL.includes(st.phase) && st.updated ? (Date.now() - Date.parse(st.updated)) / 36e5 : 0;
+    const coh = st.coherence && !st.coherence.ok && (st.coherence.problems || []).length
+      ? `<details><summary>Cohérence (${esc(st.coherence.stage || "")})</summary><ul class="files">${st.coherence.problems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : "";
     const tier = (S.tiers.find((t) => t.id === String(r.duration_tier)) || {}).label || r.duration_tier;
     const files = (r.outputs || []).map((f) => `<li><a data-open="${esc(f.path)}">${esc(f.name)}</a></li>`).join("");
     const log = (st.log || []).slice(-8).reverse().map((l) => `<li>${esc(fmtDate(l.at))} · ${esc(l.phase || "")} · ${esc(l.message)}</li>`).join("");
     return `<div class="card" style="margin-bottom:10px">
-      <h3>${esc(r.title)} <span class="pill ${cls}">${esc(st.phase || "?")}</span></h3>
+      <h3>${esc(r.title)} <span class="pill ${cls}">${esc(st.phase || "?")}</span>${needsYou(st) ? ` <span class="pill warn">action requise</span>` : ""}${cohPill(st.coherence)}</h3>
       <div class="meta">${esc(r.id)} · ${esc((r.languages || []).join(", ").toUpperCase())} · ${esc(tier)} · ${r.slides === false ? "sans slides" : "avec slides"} · ${esc(VO[r.voiceover || "with"] || "")} · ${esc((r.environments || []).join(", "))}</div>
-      <p>${esc(st.message || "")} <span class="meta">${esc(fmtDate(st.updated))}</span></p>
+      <p>${esc(st.message || "")} <span class="meta">${esc(fmtDate(st.updated))}</span>${idle >= 2 ? ` <span class="pill warn">sans nouvelle depuis ${Math.floor(idle)} h</span>` : ""}</p>
       ${prog !== null ? `<div class="bar"><div style="width:${prog}%"></div></div>` : ""}
       ${files ? `<ul class="files">${files}</ul>` : ""}
       <div class="btns" style="margin-top:8px">
@@ -440,9 +512,9 @@ function renderRuns() {
         <button class="b small" data-open="${esc(r.dir)}">Dossier du projet</button>
         <button class="b small" data-edit="${esc(r.id)}">Reprendre le brief</button>
         <button class="b small" data-relaunch="${esc(r.id)}">Relancer une session</button>
-        ${(S.archivable || []).includes(st.phase || "brief") ? `<button class="b small" data-archive="${esc(r.id)}">Retirer de la liste</button>` : ""}
+        <button class="b small" data-archive="${esc(r.id)}" data-active="${(S.archivable || []).includes(st.phase || "brief") ? "" : "1"}">Retirer de la liste</button>
       </div>
-      ${log ? `<details><summary>Journal</summary><ul class="files">${log}</ul></details>` : ""}
+      ${coh}${log ? `<details><summary>Journal</summary><ul class="files">${log}</ul></details>` : ""}
     </div>`;
   }).join("");
   rearm();
@@ -463,51 +535,112 @@ $("runs").addEventListener("click", async (ev) => {
       banner("ok", r.status.session ? `Production relancée dans une nouvelle session : ${r.status.session_name}` : r.status.message); await refresh();
     }
     else if (t.dataset.archive) {
-      if (!confirmed(t, "Confirmer le retrait ?")) return;
-      const r = await api("/api/archive", { run_id: t.dataset.archive });
+      const active = t.dataset.active === "1";
+      const phase = ((S.runs.find((x) => x.id === t.dataset.archive) || {}).status || {}).phase || "";
+      if (!confirmed(t, active ? `Phase « ${phase} » : retirer quand même ?` : "Confirmer le retrait ?")) return;
+      const r = await api("/api/archive", { run_id: t.dataset.archive, force: active });
       banner("ok", `Production retirée de la liste. Son dossier est conservé : ${r.to}`); await refresh();
     }
   } catch (e) { banner("err", e.message); }
 });
 
 // ---------- environments ----------
-const EF = { id: "e_id", label: "e_label", kind: "e_kind", host: "e_host", url: "e_url", account: "e_account", gh_env: "e_gh", app_project_id: "e_app", edge_profile: "e_profile", content: "e_content", permissions: "e_perm",
+const EF = { id: "e_id", label: "e_label", kind: "e_kind", host: "e_host", url: "e_url", account: "e_account", gh_env: "e_gh", app_project_id: "e_app", edge_profile: "e_profile", content: "e_content", permissions: "e_perm", access: "e_access",
   window_title: "e_window", app_id: "e_appid", observe: "e_observe", drive: "e_drive" };
-const EF_DEFAULT = { kind: "repository", observe: "blind", drive: "native-tools" };
+const EF_DEFAULT = { kind: "repository", observe: "blind", drive: "native-tools", access: "read" };
+const EF_FLAGS = { can_create: "e_create", can_bypass: "e_bypass", can_delete: "e_delete" };
+function envPills(e) {
+  if (e.kind === "app") return "";
+  const acc = (S.access || []).find((a) => a.id === e.access);
+  const c = e.check;
+  const p = e.profile;
+  const pills = [acc ? `<span class="pill">${esc(acc.label)}</span>` : `<span class="pill warn">droits non précisés</span>`];
+  if (!c) pills.push(`<span class="pill">accès non vérifié</span>`);
+  else if (!c.ok) pills.push(`<span class="pill err">accès refusé</span>`);
+  else pills.push(`<span class="pill ${c.warning ? "warn" : "ok"}">accès : ${esc(c.login)}${c.level_label ? " · " + esc(c.level_label) : ""}</span>`);
+  if (!p) pills.push(`<span class="pill">profil de tournage non vérifié</span>`);
+  else pills.push(`<span class="pill ${p.state === "signed_in" ? "ok" : "warn"}">profil : ${esc(p.state === "signed_in" ? p.login : (S.profile_states || {})[p.state] || p.state)}</span>`);
+  const note = c && (!c.ok || c.warning) ? `<p class="meta">${esc(c.ok ? c.warning : c.detail)}</p>` : "";
+  return `<div class="pills">${pills.join("")}</div>${note}`;
+}
+function syncAccessHelp() {
+  const a = (S.access || []).find((x) => x.id === $("e_access").value);
+  $("e_accessHelp").textContent = a ? a.hint : "Seules les précisions ci-dessous seront dites à la session de production : choisis plutôt un niveau.";
+}
+function renderAccessOptions() {
+  const sel = $("e_access");
+  const cur = sel.dataset.init ? sel.value : EF_DEFAULT.access;
+  sel.dataset.init = "1";
+  sel.innerHTML = `<option value="">Non précisés</option>` + (S.access || []).map((a) => `<option value="${esc(a.id)}">${esc(a.label)}</option>`).join("");
+  sel.value = [...sel.options].some((o) => o.value === cur) ? cur : EF_DEFAULT.access;
+  syncAccessHelp();
+  $("accountList").innerHTML = (S.accounts || []).map((a) => `<option value="${esc(a.login)}">${esc(a.host)}${a.default ? " (par défaut)" : ""}</option>`).join("");
+}
 function syncAppFields() { $("appFields").hidden = $("e_kind").value !== "app"; }
 $("e_kind").addEventListener("change", syncAppFields);
 function renderEnvs() {
   $("envList").innerHTML = S.environments.map((e) => `<div class="card"><h3>${esc(e.label)} ${e.default ? `<span class="pill ok">présélectionné</span>` : ""}</h3>
-    <div class="meta">${esc(e.id)} · ${esc(e.kind)} · ${e.kind === "app" ? envMeta(e) : `${esc(e.host)} · compte ${esc(e.account || "à préciser")}`}</div>
+    <div class="meta">${esc(e.id)} · ${esc(e.kind)} · ${e.kind === "app" ? envMeta(e) : `${esc(e.host)} · compte ${esc(e.account || "par défaut de l'app")}`}</div>
     <p>${e.url ? `<a class="lnk" data-url="${esc(e.url)}">${esc(e.url)}</a>` : ""}${(e.extra_urls || []).map((u) => `<br><a class="lnk" data-url="${esc(u)}">${esc(u)}</a>`).join("")}</p>
-    <p>${esc(e.content)}</p><p class="meta">${esc(e.permissions)}</p>
-    <div class="btns" style="margin-top:8px"><button class="b small" data-envedit="${esc(e.id)}">Modifier</button><button class="b small" data-envdel="${esc(e.id)}">Supprimer</button></div></div>`).join("")
+    <p>${esc(e.content)}</p><p class="meta">${esc(e.permissions)}</p>${envPills(e)}
+    <div class="btns" style="margin-top:8px"><button class="b small" data-envedit="${esc(e.id)}">Modifier</button><button class="b small" data-envdel="${esc(e.id)}">Supprimer</button>${e.kind === "app" ? ""
+      : `<button class="b small" data-envcheck="${esc(e.id)}">Vérifier l'accès</button><button class="b small" data-envlogin="${esc(e.id)}">Connecter le profil de tournage</button><button class="b small" data-envprofile="${esc(e.id)}">Vérifier le profil</button>`}</div></div>`).join("")
     || `<div class="empty">Aucun environnement.</div>`;
   rearm();
 }
 $("envList").addEventListener("click", async (ev) => {
-  const t = ev.target.closest("[data-envedit],[data-envdel],[data-url]");
+  const t = ev.target.closest("[data-envedit],[data-envdel],[data-url],[data-envcheck],[data-envlogin],[data-envprofile]");
   if (!t) return;
   try {
     if (t.dataset.url) return void (await api("/api/open", { url: t.dataset.url }));
+    if (t.dataset.envcheck) {
+      t.disabled = true; t.textContent = "Vérification…";
+      const c = await api("/api/env-check", { id: t.dataset.envcheck });
+      await refresh();
+      banner(c.ok ? (c.warning ? "info" : "ok") : "err", c.ok
+        ? `Accès vérifié : ${c.login} (${c.via})${c.level_label ? ", rôle " + c.level_label : ""}${c.warning ? ". Attention : " + c.warning : "."}` : c.detail);
+      return;
+    }
+    if (t.dataset.envlogin) {
+      await api("/api/profile-login", { id: t.dataset.envlogin });
+      await refresh();
+      banner("info", "Une fenêtre Edge s'ouvre sur la page de connexion de l'environnement : connecte-toi (mot de passe, SSO, MFA). Elle se ferme seule une fois la session GitHub ouverte (45 min au plus) ; l'état s'affiche sur la fiche.");
+      return;
+    }
+    if (t.dataset.envprofile) {
+      t.disabled = true; t.textContent = "Vérification…";
+      const st = await api("/api/profile-check", { id: t.dataset.envprofile });
+      await refresh();
+      banner(st && st.state === "signed_in" ? "ok" : "info", st && st.state === "signed_in" ? `Profil de tournage connecté : ${st.login}.` : "Profil de tournage non connecté : « Connecter le profil de tournage ».");
+      return;
+    }
     if (t.dataset.envdel) {
       if (!confirmed(t, "Confirmer la suppression ?")) return;
       await api("/api/env-delete", { id: t.dataset.envdel }); await refresh(); banner("ok", "Environnement retiré de la liste (rien n'est supprimé sur GitHub).");
       return;
     }
     const e = S.environments.find((x) => x.id === t.dataset.envedit);
-    for (const [k, id] of Object.entries(EF)) $(id).value = e[k] || EF_DEFAULT[k] || "";
+    // No default for the rights of an existing environment: « Non précisés » stays as it is until the user chooses.
+    for (const [k, id] of Object.entries(EF)) $(id).value = k === "access" ? e.access || "" : e[k] || EF_DEFAULT[k] || "";
     $("e_extra").value = (e.extra_urls || []).join(" ");
     $("e_default").checked = !!e.default;
+    for (const [k, id] of Object.entries(EF_FLAGS)) $(id).checked = !!e[k];
+    syncAccessHelp();
     syncAppFields();
     $("envFormTitle").textContent = `Modifier « ${e.label} »`;
     $("e_id").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (e) { banner("err", e.message); }
 });
-$("btnEnvReset").addEventListener("click", () => { for (const [k, id] of Object.entries(EF)) $(id).value = EF_DEFAULT[k] || ""; $("e_extra").value = ""; $("e_default").checked = true; syncAppFields(); $("envFormTitle").textContent = "Ajouter un environnement"; });
+$("btnEnvReset").addEventListener("click", () => {
+  for (const [k, id] of Object.entries(EF)) $(id).value = EF_DEFAULT[k] || "";
+  for (const id of Object.values(EF_FLAGS)) $(id).checked = false;
+  $("e_extra").value = ""; $("e_default").checked = true; syncAppFields(); syncAccessHelp(); $("envFormTitle").textContent = "Ajouter un environnement";
+});
+$("e_access").addEventListener("change", syncAccessHelp);
 $("btnEnvSave").addEventListener("click", async () => {
   const env = Object.fromEntries(Object.entries(EF).map(([k, id]) => [k, $(id).value]));
   env.extra_urls = $("e_extra").value; env.default = $("e_default").checked;
+  for (const [k, id] of Object.entries(EF_FLAGS)) env[k] = $(id).checked;
   try { await api("/api/env", { env }); await refresh(); banner("ok", `Environnement « ${env.label} » enregistré.`); $("btnEnvReset").click(); }
   catch (e) { banner("err", e.message); }
 });
@@ -573,19 +706,62 @@ document.body.addEventListener("click", async (ev) => {
   if (a && !a.closest("#envList")) { try { await api("/api/open", { url: a.dataset.url }); } catch (e) { banner("err", e.message); } }
 });
 
+// ---------- settings ----------
+let doctorDone = false;
+function renderSettings(fill) {
+  const s = S.settings || {};
+  if (fill) {
+    $("s_name").value = s.name || ""; $("s_lang").value = s.report_language || "fr"; $("s_delivery").value = s.delivery_dir || ""; $("s_speech").value = s.speech_endpoint || "";
+  }
+  $("s_deliveryHelp").textContent = `Les vidéos arrivent dans ${S.delivery_root || "Téléchargements"}\\<date>\\<production>.`;
+  $("s_speechEnv").hidden = !S.speech_env;
+  $("accounts").innerHTML = (S.accounts || []).length
+    ? `<ul class="files">${S.accounts.map((a) => `<li>${esc(a.login)} · ${esc(a.host)}${a.default ? ` <span class="pill ok">par défaut</span>` : ""}</li>`).join("")}</ul>`
+    : `<div class="empty">Aucun compte GitHub de l'app n'est visible par le canvas : « Vérifier l'accès » utilisera la connexion gh de ce PC (gh auth login).</div>`;
+}
+$("btnSettingsSave").addEventListener("click", async () => {
+  try {
+    await api("/api/settings", { settings: { name: $("s_name").value, report_language: $("s_lang").value, delivery_dir: $("s_delivery").value, speech_endpoint: $("s_speech").value } });
+    await refresh(true);
+    banner("ok", "Réglages enregistrés.");
+  } catch (e) { banner("err", e.message); }
+});
+$("btnSpeech").addEventListener("click", async () => {
+  const btn = $("btnSpeech");
+  btn.disabled = true; btn.textContent = "Test en cours…";
+  $("speechOut").innerHTML = "";
+  try {
+    const r = await api("/api/speech-check", { endpoint: $("s_speech").value });
+    $("speechOut").innerHTML = `<p class="help">Voix ${esc(r.voice)} via ${esc(r.endpoint)}, en ${(r.ms / 1000).toFixed(1)} s.</p><audio controls src="/audio/${esc(r.audio)}?t=${TOKEN}"></audio>`;
+    banner("ok", "Azure Speech répond : écoute le test ci-dessous.");
+  } catch (e) { banner("err", e.message); }
+  finally { btn.disabled = false; btn.textContent = "Tester la voix"; }
+});
+async function runDoctor() {
+  doctorDone = true;
+  $("btnDoctor").disabled = true;
+  $("doctor").innerHTML = `<div class="help">Vérification en cours (quelques secondes)…</div>`;
+  try {
+    const r = await api("/api/doctor", {});
+    $("doctor").innerHTML = `<ul class="doctor">${r.items.map((i) => `<li data-check="${esc(i.id)}"><span class="pill ${i.ok ? "ok" : "warn"}">${i.ok ? "OK" : "à faire"}</span> <b>${esc(i.label)}</b> <span class="help">· ${esc(i.need)}</span><div class="help">${esc(i.detail)}</div></li>`).join("")}</ul>`;
+  } catch (e) { $("doctor").innerHTML = ""; doctorDone = false; banner("err", e.message); }
+  finally { $("btnDoctor").disabled = false; }
+}
+$("btnDoctor").addEventListener("click", runDoctor);
+
 // ---------- state ----------
-async function refresh() {
+async function refresh(fillSettings = false) {
   S = await api("/api/state");
-  renderLangs(); renderSeg(); renderEnvPick(); renderWhere(); renderRuns(); renderEnvs();
+  renderAccessOptions(); renderLangs(); renderSeg(); renderEnvPick(); renderWhere(); renderRuns(); renderEnvs(); renderSettings(fillSettings);
 }
 (async () => {
   try {
-    await refresh();
+    await refresh(true);
     const t = qs.get("tab");
-    if (t && ["new", "runs", "envs", "lex"].includes(t)) tab(t);
+    if (t && ["new", "runs", "envs", "lex", "settings"].includes(t)) tab(t);
   } catch (e) { banner("err", "Chargement impossible : " + e.message); }
   const es = new EventSource("/events?t=" + TOKEN);
-  es.addEventListener("runs", () => api("/api/state").then((s) => { S = s; renderRuns(); renderEnvs(); }).catch(() => {}));
+  es.addEventListener("runs", () => api("/api/state").then((s) => { S = s; renderRuns(); renderEnvs(); renderEnvPick(); renderSeg(); renderSettings(false); }).catch(() => {}));
   es.addEventListener("focus", (ev) => { const d = JSON.parse(ev.data); if (d.tab) tab(d.tab); });
   es.addEventListener("prefill", (ev) => { const d = JSON.parse(ev.data); fillForm(d.brief || {}); editingRun = null; tab("new"); });
 })();
