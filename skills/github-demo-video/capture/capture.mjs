@@ -5,7 +5,7 @@
 //   GDS_PROJECT  project folder (clips/, shots/, build/frames/)          required
 //   GDS_ENV      environment id (profile folder name), e.g. bassoon       default "default"
 //   GDS_PROFILE  Edge profile dir (default %LOCALAPPDATA%\github-demo-studio\profiles\<GDS_ENV>)
-//   GDS_HOST     GitHub host, e.g. github.com or aniakea-eu.ghe.com       default github.com
+//   GDS_HOST     GitHub host, e.g. github.com or <tenant>.ghe.com       default github.com
 //   GDS_FFMPEG   ffmpeg.exe (default: the Remotion engine's ffmpeg)
 // Recording: viewport 1440x900 at DPR 4/3 -> 1920x1200 frames (16:10), dark theme, en-US UI.
 // GitHub staff/internal UI is always hidden (staff bar, footer, "Staff" badges): never film internal UI.

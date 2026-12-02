@@ -41,25 +41,25 @@ La fiche `copilot-app` (GitHub Copilot app, `blind`, `native-tools`, `window_rec
    - Seuls signaux autorisés, qui sont techniques : la durée, et les instants où l'image change (ffmpeg `scene` et `freezedetect`, des horodatages sans contenu), pour contrôler la synchro.
    - `desktop_take.py cut` pose le marqueur `clips/<clip>.blind.json` : `sheets.py`, `ocr.py` et `render.py --stills` refusent alors ce clip, et `qa.py` ne lit pas ces scènes.
 5. **Consentement.** Enregistrer la fenêtre est une capture d'écran.
-   - Ne le faire que si Thierry l'a demandé pour cette production : case du brief `desktop_consent`, ou message explicite.
+   - Ne le faire que si l'utilisateur l'a demandé pour cette production : case du brief `desktop_consent`, ou message explicite.
    - Sinon, demander juste avant ; en son absence, statut « à filmer ».
 6. **Effets réels.** Une session lancée pendant la prise ouvre de vraies pull requests ; un Project enregistre de vraies automations.
    - Seulement sur un environnement qui l'autorise (bassoon : écriture sur ce repository seulement).
-   - Les lister dans le compte rendu (numéros, ids), ne rien fusionner, ne pas répondre à la place de Thierry aux questions des sessions.
-7. **Validation.** Une vidéo avec une prise aveugle finit « à valider » (`status.json`, README). Thierry la regarde avant diffusion : noms de la barre latérale, messages de la conversation, notifications, éléments internes.
+   - Les lister dans le compte rendu (numéros, ids), ne rien fusionner, ne pas répondre à la place de l'utilisateur aux questions des sessions.
+7. **Validation.** Une vidéo avec une prise aveugle finit « à valider » (`status.json`, README). L'utilisateur la regarde avant diffusion : noms de la barre latérale, messages de la conversation, notifications, éléments internes.
 8. **Pas de contournement.** Écran verrouillé (Intune, 15 min d'inactivité), fenêtre introuvable ou erreur de l'enregistreur : on s'arrête sur ce point et on le signale.
 
 ## Préparer la prise
 
 - **Ce que les vues afficheront, vérifié par l'API, pas à l'écran.** Par exemple `gh pr list` et `gh issue list` sur le repository du filtre : titres montrables, données fictives.
   - Toujours filtrer sur un repository de démonstration (`filter_query` `repo:<owner>/<repo> state:open`).
-  - Jamais la liste « My work » non filtrée : elle mêle tous les repositories de Thierry.
+  - Jamais la liste « My work » non filtrée : elle mêle tous les repositories de l'utilisateur.
 - **Barre latérale.** `list_sessions_and_chats` donne les noms récents, qui seront visibles.
-  - Les signaler à Thierry avant la prise, puis dans le compte rendu ; il peut archiver ces chats ou les accepter (accepté tel quel le 01/12/2026).
+  - Les signaler à l'utilisateur avant la prise, puis dans le compte rendu ; il peut archiver ces chats ou les accepter (accepté tel quel le 01/12/2026).
   - L'agent ne peut ni les masquer ni le vérifier.
 - **Prompt de scène.** Il apparaît à l'écran : naturel, dans la langue de la vidéo, une étape à la fois, « Don't change anything yourself » s'il ne doit rien modifier.
   - Rythme : « open each view first, then describe what it shows in two or three sentences » (01/12/2026 : 5 à 25 s par vue). Sans consigne (30/11/2026) : environ 2,5 s par vue, trop rapide.
-  - Project : ajouter « Reply in English » (ou la langue de la vidéo) ; sans cela, un Project a répondu en français, langue préférée de Thierry (01/12/2026).
+  - Project : ajouter « Reply in English » (ou la langue de la vidéo) ; sans cela, un Project a répondu en français, la langue de l'utilisateur (01/12/2026).
 - **Lancer la scène au bon moment.**
   - Conversation de scène (`create_session` sur un repository) : l'appel revient en ~40 s, le kickoff démarre ~4 s après, et `navigate_to` arrive encore ~11 s plus tard (latence du modèle). Les premières étapes se jouent alors hors écran (01/12/2026 : la liste « My work » et l'ouverture du canvas). Commencer le prompt par une étape sans effet visible (lire un fichier), ou par « wait 20 seconds before step 1 ».
   - Project : `navigate_to(<project>)` d'abord, puis `send_session_message` ; le message arrive à l'écran.
@@ -83,7 +83,7 @@ python <skill>\tools\desktop_take.py recwait <projet> <take>
 
 3. **Scène** : voir « Lancer la scène au bon moment ».
 4. **Attente** : suivre `~/.copilot/session-state/<id>/events.jsonl` ou `get_session` jusqu'à la dernière étape.
-5. **Arrêt** : `navigate_to(<conversation de production>)` (rendre l'app à Thierry), puis
+5. **Arrêt** : `navigate_to(<conversation de production>)` (rendre l'app à l'utilisateur), puis
    `python <skill>\tools\desktop_take.py stop <projet> <take>` : crée `<take>.stop`, attend l'état `stopped` dans
    `<take>.rec.json` et range `takes\<take>.mp4` (H.264, résolution native de la fenêtre, ~21 i/s variable, sans son).
 
@@ -123,7 +123,7 @@ Computer Use pilote et observe l'app, et `window_rec` enregistre sa fenêtre. Ap
 
 - **01/12/2026, `window_rec`.**
   - Test sur une fenêtre WinForms (`gds-capture-test`, horloge) : source `window:2100012:0` choisie sans sélecteur, début calculé juste à ±0,1 s ; la fenêtre de l'enregistreur qui la recouvrait n'apparaît pas.
-  - Prises de la GitHub Copilot app du run `2026-12-01-github-copilot-app-scenarios-3-et-5-dans-l-app-e` : S3 (244 s), S5 (176 s), résultats (71 s), 1920x1140 (écran à 125 %), H.264, 21 à 22 i/s ; aucune intervention de Thierry demandée.
+  - Prises de la GitHub Copilot app du run `2026-12-01-github-copilot-app-scenarios-3-et-5-dans-l-app-e` : S3 (244 s), S5 (176 s), résultats (71 s), 1920x1140 (écran à 125 %), H.264, 21 à 22 i/s ; aucune intervention humaine demandée.
 - **Interface sombre de l'app.**
   - Une page ou un panneau qui s'ouvre change peu l'image : score `scene` de 0,02 à 0,1.
   - Deux vues détail de même mise en page restent sous 0,02.
@@ -134,7 +134,7 @@ Computer Use pilote et observe l'app, et `window_rec` enregistre sa fenêtre. Ap
 - **Bureau** (Clipchamp 4.7, piloté par Computer Use).
   - 30/11/2026 21:42, session 7dd4af01 : enregistrement de la fenêtre « GitHub Copilot » après `pressKey("space")` sur la vignette du sélecteur « Choose what to share », puis « Share » ; copie WebM 1920x1080 dans Téléchargements après « Save and edit ».
   - Échecs : 30/11 22:21 (le sélecteur ignore les clics en arrière-plan ; `getDisplayMedia` exige un vrai geste de l'utilisateur) et 01/12 09:59 (fenêtre réduite : clics ignorés, enregistrement jamais sauvegardé).
-  - `desktop_take.py collect --file <webm>` sait encore ranger un tel enregistrement ; pour un enregistrement fait par Thierry : `import_recording.py`.
+  - `desktop_take.py collect --file <webm>` sait encore ranger un tel enregistrement ; pour un enregistrement fait par l'utilisateur : `import_recording.py`.
 - **Web** (`videohub.aspx`, 01/12/2026), dans un profil Edge dédié connecté par SSO.
   - Enregistreur dans l'iframe `StreamCameraEmbed.aspx` : « Start screen recording », décompte de 3 s, limite de 15:00, « Stop and review », « Download recording ».
   - Sortie fixe en 1280x720, sans réglage de qualité ; l'invite micro d'Edge est une page `edge://permission-request-dialog/`.

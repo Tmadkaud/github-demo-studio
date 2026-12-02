@@ -21,7 +21,7 @@ FONT = r"C\\:/Windows/Fonts/segoeuib.ttf"  # unquoted, colon escaped twice (ffmp
 def refuse_blind(path):
     if os.path.exists(path + ".blind.json"):
         raise SystemExit(f"{os.path.basename(path)} is a blind take (automatic recording of an app Computer Use refuses): "
-                         "no sheet or frame for the agent; the edit comes from desktop_take.py cut, Thierry checks the video")
+                         "no sheet or frame for the agent; the edit comes from desktop_take.py cut, the user checks the video")
 
 
 def sheet(p, a):

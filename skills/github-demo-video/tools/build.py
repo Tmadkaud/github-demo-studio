@@ -31,7 +31,7 @@ Edit lookup: edits/<SID>.json[scene "edit" or scene index], overridden scene by 
 (takes recorded once per language, e.g. a desktop app whose conversation is in that language: desktop_take.py).
 Clip scenes whose edit has "blind": true (automatic take of an app the agent must not look at) are flagged
 "blind" in the timeline: qa.py skips them (no OCR, grey placeholders on the contact sheet), render.py --stills
-refuses them, and the run ends "à valider" (Thierry checks the video). Clips named PENDING_* are skipped.
+refuses them, and the run ends "à valider" (the user checks the video). Clips named PENDING_* are skipped.
 """
 import argparse
 import math

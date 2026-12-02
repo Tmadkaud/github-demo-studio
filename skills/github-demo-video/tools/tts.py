@@ -10,7 +10,8 @@ Writes public/tts/<lang>/<key>_<NN>_<hash>.mp3, build/tts/<lang>/manifest.json
 build/tts/<lang>/<key>.ssml.txt. Cached by hash(voice + SSML): only changed
 scenes are synthesized again. Durations come from ffprobe.
 Auth: Azure AD token from `az account get-access-token` (Cognitive Services scope).
-Endpoint: $env:AZURE_SPEECH_ENDPOINT or project.json "speech_endpoint".
+Endpoint: $env:AZURE_SPEECH_ENDPOINT, project.json "speech_endpoint", or the Studio settings
+(settings.json, Réglages tab of the canvas). Without one, only versions without voice-over can be rendered.
 """
 import argparse
 import concurrent.futures as cf
@@ -23,10 +24,29 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import Project, load_json, media_duration, save_json, sha  # noqa: E402
+from common import DATA_ROOT, Project, load_json, media_duration, save_json, sha  # noqa: E402
 from lexicon import Lexicon  # noqa: E402
 
-DEFAULT_ENDPOINT = "https://cog-3eu6xrromhfdq.cognitiveservices.azure.com"
+
+
+def configured_endpoint():
+    """AZURE_SPEECH_ENDPOINT, else the Azure Speech endpoint of the Studio settings (canvas, Réglages tab)."""
+    try:
+        saved = load_json(os.path.join(DATA_ROOT, "settings.json"), {}).get("speech_endpoint")
+    except (OSError, ValueError, AttributeError):
+        saved = ""
+    return (os.environ.get("AZURE_SPEECH_ENDPOINT") or saved or "").rstrip("/")
+
+
+DEFAULT_ENDPOINT = configured_endpoint()
+
+
+def require_endpoint(ep):
+    if not ep:
+        raise SystemExit("No Azure Speech endpoint: set it in the Studio canvas (Réglages tab) or in AZURE_SPEECH_ENDPOINT, "
+                         "or render the version without voice-over (render.py --voiceover without).")
+    return ep.rstrip("/")
+
 _tok = {"v": None, "at": 0.0}
 _lock = threading.Lock()
 
@@ -43,7 +63,7 @@ def token(force=False):
 
 
 def endpoint(project):
-    return (os.environ.get("AZURE_SPEECH_ENDPOINT") or project.cfg.get("speech_endpoint") or DEFAULT_ENDPOINT).rstrip("/")
+    return require_endpoint(os.environ.get("AZURE_SPEECH_ENDPOINT") or project.cfg.get("speech_endpoint") or DEFAULT_ENDPOINT)
 
 
 def synth(ep, ssml, out_path, fmt="audio-24khz-160kbitrate-mono-mp3"):

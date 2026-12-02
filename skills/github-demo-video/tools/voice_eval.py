@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import load_json, save_json  # noqa: E402
 from lexicon import Lexicon  # noqa: E402
 from pron_tune import STT_LOCALE, assess, norm, recognize, synth  # noqa: E402
-from tts import DEFAULT_ENDPOINT  # noqa: E402
+from tts import DEFAULT_ENDPOINT, require_endpoint  # noqa: E402
 
 PUNCT = "«»“”\"()[]{}.,;:!?…"
 
@@ -109,8 +109,9 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--save-audio", help="folder for the WAV of each scene and variant")
     ap.add_argument("--out")
-    ap.add_argument("--endpoint", default=os.environ.get("AZURE_SPEECH_ENDPOINT", DEFAULT_ENDPOINT))
+    ap.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     a = ap.parse_args()
+    a.endpoint = require_endpoint(a.endpoint)
     lex = Lexicon()
     info = lex.lang(a.lang)
     locale = STT_LOCALE.get(a.lang, info["locale"])

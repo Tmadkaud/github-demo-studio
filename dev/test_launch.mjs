@@ -1,6 +1,6 @@
 // Unit tests of the canvas domain logic (studio.mjs) with a simulated session: launch (« Lancer la production »,
-// studio.launchRun), relaunch, list and archive of productions, copies of the canvas. No app, no network, data in a
-// temporary folder.
+// studio.launchRun), relaunch, list and archive of productions, copies of the canvas, settings, GitHub accounts of the app,
+// environments and their rights, kickoff prompt. No app, no network, data in a temporary folder.
 //   node dev/test_launch.mjs
 // Exit code 1 when a check fails.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -38,13 +38,20 @@ function mockSession({ execute, send } = {}) {
 
 async function newRun(title, extra = {}) {
     const r = await studio.saveBrief({ title, scenario: "Scénario de test du lancement, sans production réelle.", languages: ["en"],
-        duration_tier: "1", environments: ["bassoon"], ...extra });
+        duration_tier: "1", environments: ["demo-repo"], ...extra });
     return r.id;
 }
 
 const requestArgs = (prompt) => JSON.parse(prompt.slice(prompt.indexOf("{"), prompt.lastIndexOf("}") + 1));
 
+const PROJECT = "11111111-2222-4333-8444-555555555555";
+
 try {
+    // No environment of anyone is shipped: the tests create theirs.
+    check("environnements livrés : la seule app de bureau", (await studio.loadEnvironments()).map((e) => e.id).join(",") === "copilot-app");
+    await studio.saveEnvironment({ id: "demo-repo", label: "Demo repo", kind: "repository", host: "github.com", url: "https://github.com/e2e-org/demo-repo",
+        app_project_id: PROJECT, default: true });
+
     // Productions use the installed skill, never the checkout of a branch.
     let id = await newRun("Test skill installée");
     let run = await studio.getRun(id);
@@ -102,9 +109,9 @@ try {
     // 4. Project session (environment with a repository in the app).
     id = await newRun("Test session projet");
     s = mockSession({ execute: async () => ({ resultType: "failure", error: MISSING }) });
-    await studio.launchRun(s, id, { where: "bassoon" });
+    await studio.launchRun(s, id, { where: "demo-repo" });
     const p = requestArgs(s.sent[0].prompt);
-    check("projet : session_kind, project_id, worktree", p.session_kind === "project" && p.project_id === "48af413a-54e8-4859-8930-cf598f8a47a5"
+    check("projet : session_kind, project_id, worktree", p.session_kind === "project" && p.project_id === PROJECT
         && p.workspace_type === "worktree", JSON.stringify(p));
 
     // 5. The message to the agent is refused: blocked, with both reasons.
@@ -151,9 +158,9 @@ try {
     // 10. Relaunch keeps the choices of the last launch.
     id = await newRun("Test relance");
     s = mockSession({ execute: async () => ({ resultType: "failure", error: MISSING }) });
-    await studio.launchRun(s, id, { where: "bassoon", model: "claude-sonnet-5.5", mode: "plan" });
+    await studio.launchRun(s, id, { where: "demo-repo", model: "claude-sonnet-5.5", mode: "plan" });
     st = (await studio.getRun(id)).status;
-    check("relance : choix du lancement enregistrés", st.launch?.where === "bassoon" && st.launch?.model === "claude-sonnet-5.5" && st.launch?.mode === "plan",
+    check("relance : choix du lancement enregistrés", st.launch?.where === "demo-repo" && st.launch?.model === "claude-sonnet-5.5" && st.launch?.mode === "plan",
         JSON.stringify(st.launch));
     s = mockSession({ execute: async () => ({ resultType: "failure", error: MISSING }) });
     await studio.relaunchRun(s, id, {});
@@ -188,9 +195,107 @@ try {
         check(`identifiant refusé : ${JSON.stringify(bad)}`, thrown?.code === "unknown_run");
     }
     thrown = null;
-    try { await studio.saveBrief({ title: "x", scenario: "Scénario assez long pour être valide.", languages: ["en"], duration_tier: "1", environments: ["bassoon"] }, { runId: "..\\evil" }); }
+    try { await studio.saveBrief({ title: "x", scenario: "Scénario assez long pour être valide.", languages: ["en"], duration_tier: "1", environments: ["demo-repo"] }, { runId: "..\\evil" }); }
     catch (e) { thrown = e; }
     check("brief : identifiant de run refusé", thrown?.code === "unknown_run" && !existsSync(join(TMP, "data", "evil")));
+
+    // 13. GitHub accounts of the app: names of the COPILOT_GH_ACCOUNT_* variables (values never shown).
+    check("comptes : nom de variable", studio.accountVar("aniakea-eu.ghe.com", "molly") === "COPILOT_GH_ACCOUNT_aniakea_2D_eu_2E_ghe_2E_com_molly"
+        && studio.accountVar("github.com", "Tmadkaud_Microsoft") === "COPILOT_GH_ACCOUNT_github_2E_com_tmadkaud_5F_microsoft");
+    const decoded = studio.decodeAccountVar("COPILOT_GH_ACCOUNT_github_2E_com_tmadkaud_5F_microsoft");
+    check("comptes : décodage", decoded?.host === "github.com" && decoded?.login === "tmadkaud_microsoft", JSON.stringify(decoded));
+    const fakeEnv = { GH_TOKEN: "t-def", GH_HOST: "github.com", COPILOT_GH_ACCOUNT_github_2E_com_alice: "t-def",
+        COPILOT_GH_ACCOUNT_acme_2E_ghe_2E_com_bob_5F_emu: "t-bob", COPILOT_GH_ACCOUNT_github_2E_com_carol: "t-carol" };
+    const accounts = studio.appAccounts(fakeEnv);
+    check("comptes : liste, défaut en premier", accounts.map((a) => `${a.login}@${a.host}${a.default ? "*" : ""}`).join(",") === "alice@github.com*,bob_emu@acme.ghe.com,carol@github.com",
+        JSON.stringify(accounts));
+    check("comptes : aucun jeton dans la liste", !JSON.stringify(accounts).includes("t-"));
+    const via = (e) => studio.ghCandidates(e, fakeEnv).map((c) => `${c.via}=${c.token || "-"}`).join(" | ");
+    check("identité : compte de l'environnement d'abord", via({ host: "github.com", account: "carol" }).startsWith("compte carol de l'app=t-carol | compte par défaut de l'app=t-def"),
+        via({ host: "github.com", account: "carol" }));
+    check("identité : GHE.com sans le jeton par défaut", via({ host: "acme.ghe.com", account: "bob_emu" }) === "compte bob_emu de l'app=t-bob | connexion gh de ce PC (gh auth login)=-",
+        via({ host: "acme.ghe.com", account: "bob_emu" }));
+    check("identité : préfixe gh", via({ host: "acme.ghe.com", gh_env: "GH_HOST=acme.ghe.com GH_TOKEN=$COPILOT_GH_ACCOUNT_acme_2E_ghe_2E_com_bob_5F_emu" })
+        .startsWith("préfixe gh de l'environnement=t-bob"));
+    check("identité : compte absent de l'app", via({ host: "acme.ghe.com", account: "nobody" }) === "connexion gh de ce PC (gh auth login)=-");
+
+    // 14. What the URL of an environment designates.
+    const target = (url) => JSON.stringify(studio.envTarget({ url }));
+    check("cible : repository", target("https://github.com/e2e-org/demo-repo.git") === JSON.stringify({ scope: "repo", host: "github.com", owner: "e2e-org", repo: "demo-repo" }));
+    check("cible : organisation", target("https://github.com/orgs/e2e-org/projects/1") === JSON.stringify({ scope: "org", host: "github.com", org: "e2e-org" })
+        && target("https://acme.ghe.com/e2e-org") === JSON.stringify({ scope: "org", host: "acme.ghe.com", org: "e2e-org" }));
+    check("cible : enterprise", target("https://acme.ghe.com/enterprises/acme/") === JSON.stringify({ scope: "enterprise", host: "acme.ghe.com", slug: "acme" }));
+    check("cible : aucune", studio.envTarget({ url: "" }) === null && studio.envTarget({ url: "https://github.com/" }) === null);
+
+    // 15. Settings.
+    check("endpoint : normalisé", studio.normalizeEndpoint(" https://My-Speech.cognitiveservices.azure.com/ ") === "https://my-speech.cognitiveservices.azure.com"
+        && studio.normalizeEndpoint("") === "");
+    for (const bad of ["http://my-speech.cognitiveservices.azure.com", "https://westeurope.tts.speech.microsoft.com", "https://x.cognitiveservices.azure.com/tts", "pas une url"]) {
+        thrown = null;
+        try { studio.normalizeEndpoint(bad); } catch (e) { thrown = e; }
+        check(`endpoint refusé : ${bad}`, thrown?.code === "bad_settings");
+    }
+    for (const [bad, field] of [[{ name: "x".repeat(41) }, "name"], [{ report_language: "de" }, "langue"], [{ delivery_dir: "relatif\\videos" }, "dossier"]]) {
+        thrown = null;
+        try { await studio.saveSettings(bad); } catch (e) { thrown = e; }
+        check(`réglages refusés : ${field}`, thrown?.code === "bad_settings");
+    }
+    const delivery = join(TMP, "livraison");
+    const saved = await studio.saveSettings({ name: "Camille", report_language: "en", delivery_dir: delivery, speech_endpoint: "https://demo-speech.cognitiveservices.azure.com" });
+    check("réglages : enregistrés", saved.name === "Camille" && saved.report_language === "en" && saved.delivery_dir === delivery
+        && JSON.parse(readFileSync(studio.SETTINGS_FILE, "utf8")).speech_endpoint === "https://demo-speech.cognitiveservices.azure.com");
+    check("réglages : champs non donnés gardés", (await studio.saveSettings({ name: "Camille" })).report_language === "en");
+    check("réglages : dossier de livraison", studio.outputDir("x").startsWith(join(delivery, studio.today())) && studio.isAllowedPath(join(delivery, "a.mp4")));
+
+    // 16. Environments: partial update by an agent, structured rights, access check dropped when the target changes.
+    await studio.saveEnvironment({ id: "demo-ghe", label: "Enterprise demo", kind: "enterprise", host: "acme.ghe.com", url: "https://acme.ghe.com/enterprises/acme",
+        account: "bob_emu", content: "Vide", permissions: "Ne rien supprimer", access: "admin", can_create: true });
+    let env = await studio.saveEnvironment({ id: "demo-ghe", can_bypass: "true" });
+    check("environnement : mise à jour partielle", env.label === "Enterprise demo" && env.account === "bob_emu" && env.access === "admin" && env.can_create === true
+        && env.can_bypass === true && env.can_delete === false && env.permissions === "Ne rien supprimer", JSON.stringify(env));
+    let list = await studio.loadEnvironments();
+    list.find((e) => e.id === "demo-ghe").check = { ok: true, login: "bob_emu" };
+    await studio.writeJson(studio.ENV_FILE, list);
+    env = await studio.saveEnvironment({ id: "demo-ghe", content: "Rempli" });
+    check("environnement : contrôle d'accès gardé", env.check?.login === "bob_emu");
+    env = await studio.saveEnvironment({ id: "demo-ghe", account: "alice" });
+    check("environnement : contrôle d'accès effacé si le compte change", env.check === undefined);
+    await studio.saveEnvironment({ id: "demo-ghe", account: "bob_emu", access: "superadmin" });
+    check("environnement : niveau de droits inconnu ignoré", (await studio.loadEnvironments()).find((e) => e.id === "demo-ghe").access === "");
+    await studio.saveEnvironment({ id: "demo-ghe", access: "admin" });
+    await studio.saveEnvironment({ id: "legacy", label: "Ancien environnement", kind: "repository", url: "https://github.com/e2e-org/legacy", permissions: "Écriture : ce repository seulement" });
+
+    // 17. Kickoff prompt: name and report language of the settings, rights, voice, coherence, optional brief fields.
+    id = await newRun("Test prompt", { environments: ["demo-ghe", "legacy", "copilot-app"], desktop_consent: true, key_message: "Corriger avant la mise en production",
+        features: "Copilot Autofix\nCodeQL default setup\n", proofs: ["l'alerte passe à Fixed"], narrative_sources: "C:\\docs\\pitch.pptx" });
+    run = await studio.getRun(id);
+    check("brief : champs de cohérence", run.brief.key_message === "Corriger avant la mise en production" && run.brief.features.join("|") === "Copilot Autofix|CodeQL default setup"
+        && run.brief.proofs.length === 1 && run.brief.narrative_sources[0] === "C:\\docs\\pitch.pptx", JSON.stringify(run.brief).slice(0, 300));
+    thrown = null;
+    try { await newRun("Test message trop long", { key_message: "x".repeat(301) }); } catch (e) { thrown = e; }
+    check("brief : message clé trop long refusé", thrown?.code === "bad_brief");
+    let prompt = studio.kickoffPrompt(run.brief, run.dir);
+    const inPrompt = (...xs) => xs.every((x) => prompt.includes(x));
+    check("prompt : prénom des réglages", inPrompt("Autorisation de Camille pour cette production", "« à valider » par Camille") && !/Thierry/.test(prompt));
+    check("prompt : langue du compte rendu", inPrompt("Compte rendu final en anglais"));
+    check("prompt : droits structurés", inPrompt("droits : Administrer (", "création autorisée, contournement des rulesets autorisé, aucune suppression ; précisions : Ne rien supprimer"));
+    check("prompt : droits en texte libre (ancien environnement)", inPrompt("droits : Écriture : ce repository seulement | accès non vérifié depuis le canvas"));
+    check("prompt : compte par défaut", inPrompt("compte par défaut de l'app"));
+    check("prompt : profil non vérifié", inPrompt("profil Edge de tournage « demo-ghe » non vérifié"));
+    check("prompt : voix", inPrompt("- Voix : Azure Speech https://demo-speech.cognitiveservices.azure.com"));
+    check("prompt : cohérence et brief", inPrompt("- Cohérence : fiche coherence.json au cadrage", "- Message clé : Corriger avant la mise en production",
+        "- Features GitHub à montrer : Copilot Autofix ; CodeQL default setup", "- Preuves attendues à l'écran : l'alerte passe à Fixed", "jamais citées ni copiées"));
+    check("prompt : livraison dans le dossier des réglages", run.brief.output_dir.startsWith(delivery));
+    await studio.saveSettings({ name: "", report_language: "fr", speech_endpoint: "" });
+    prompt = studio.kickoffPrompt({ ...run.brief, desktop_consent: false }, run.dir);
+    check("prompt : sans prénom", prompt.includes("L'utilisateur n'a pas autorisé l'enregistrement automatique") && prompt.includes("Compte rendu final en français"));
+    check("prompt : sans endpoint", prompt.includes("aucun endpoint Azure Speech dans les réglages du Studio"));
+    check("prompt : sans voice-over, pas de ligne de voix", !studio.kickoffPrompt({ ...run.brief, voiceover: "without" }, run.dir).includes("- Voix :"));
+
+    // 18. Archive with force: a production whose session stopped without saying so.
+    await studio.writeJson(await statusFile(older), { phase: "cadrage", updated: "2026-12-02T21:20:00Z" });
+    const forced = await studio.archiveRun(older, { force: true });
+    check("retrait forcé : production en cours retirée", !existsSync(join(studio.RUNS, older)) && existsSync(join(forced.to, "brief.json")));
 } catch (e) {
     check("exécution", false, String(e?.stack || e));
 } finally {

@@ -82,7 +82,7 @@ def main():
     a = ap.parse_args()
     if os.path.exists(a.video + ".blind.json"):
         raise SystemExit(f"{os.path.basename(a.video)} is a blind take (automatic recording of an app Computer Use refuses): "
-                         "the agent does not read it; Thierry checks the video")
+                         "the agent does not read it; the user checks the video")
     hits = scan(a.video, a.step, a.forbid, a.start, a.end, a.out)
     if hits:
         print("FORBIDDEN strings in %s:" % os.path.basename(a.video))

@@ -16,7 +16,8 @@ description: >-
 
 # Vidéos de démo GitHub (github-demo-video)
 
-Chaîne complète « scénario → vidéo narrée » pour Thierry Madkaud (SE GitHub, FSI & secteur public, France).
+Chaîne complète « scénario → vidéo narrée » pour qui fait des démos GitHub (créée par Thierry Madkaud, SE GitHub, France).
+« L'utilisateur » : la personne qui a écrit le brief ; son prénom et la langue de ses comptes rendus sont dans le kickoff.
 Le canvas **Studio démos GitHub** (`github-demo-studio`) écrit le brief et lance une session qui suit cette skill.
 
 - Skill : ce dossier (`<skill>` ci-dessous ; installé dans `~/.copilot/skills/github-demo-video`, lien vers le clone
@@ -47,7 +48,7 @@ Le canvas **Studio démos GitHub** (`github-demo-studio`) écrit le brief et lan
    (ne jamais ouvrir la liste complète du model picker), noms de code (ex. « HydraFusion »). CSS de
    `capture.mjs`, puis `mask_ui.py` en dernier recours ; l'OCR de `qa.py` doit être vide.
 4. **Périmètres** : n'agir que dans les environnements du brief et dans leurs droits (voir `environments.json`,
-   champ `permissions`). Ex. : octodemo est en lecture seule, sauf le repository bassoon et son Project #4574.
+   champ `permissions`). Ex. : l'organisation est en lecture seule, sauf le repository de démo et son Project.
 5. **Pas de contournement** : écran verrouillé (Intune), refus de Computer Use ou d'une permission = on s'arrête
    sur ce point et on le signale. Le tournage se fait en headless avec un profil Edge **connecté par l'utilisateur
    lui-même** (`capture/login.mjs`) ; ne jamais saisir d'identifiants, ni lire cookies ou mots de passe.
@@ -55,7 +56,7 @@ Le canvas **Studio démos GitHub** (`github-demo-studio`) écrit le brief et lan
    pilotée par ses outils natifs, enregistrée par `window_rec` (sa seule fenêtre, sans son) et montée **à l'aveugle**
    ([references/hors-navigateur.md](references/hors-navigateur.md)).
 6. **Livraison** : nouveau dossier daté `~/Downloads/<AAAA-MM-JJ>/<id>/` ; ne jamais modifier une livraison
-   précédente. Compte rendu à Thierry en **français**, court, avec ce qui est réel, les limites et les liens.
+   précédente. Compte rendu à l'utilisateur dans la langue du kickoff (**français** par défaut), court, avec ce qui est réel, les limites et les liens.
 7. **Cohérence** : chaque vidéo est cohérente avec le scénario du brief, la feature GitHub (capacités et statut
    sourcés et datés) et le discours de vente (message clé, arc problème → capacité → preuve → valeur → question).
    Fiche `coherence.json` écrite au cadrage, **avant toute action réelle** ; une affirmation n'entre dans la narration
@@ -91,6 +92,10 @@ Tenir `status.json` à jour à chaque étape (le canvas l'affiche) :
    (`approval: "autopilot"`) et le signaler dans le compte rendu.
 3. **Actions réelles** (`environnement`) : créer issues, PR, sessions d'agents, workflows… avec le bon compte
    (`gh` : compte et `GH_HOST` de la fiche environnement ; sessions de la GitHub Copilot app via `create_session`).
+   Seulement ce que permettent les droits de l'environnement (`access`, `can_create`, `can_bypass`, `can_delete`, précisions
+   dans `permissions` : [references/brief-et-paliers.md](references/brief-et-paliers.md)) ; au-delà, demander à l'utilisateur,
+   ou mettre en scène et le déclarer dans la fiche de cohérence. Quand l'utilisateur doit agir (connexion SSO…), le message
+   de statut commence par « Action requise : » (le canvas le signale).
    Garder les preuves (URL, durées lues dans les timelines, crédits lus dans `events.jsonl`) dans `plan.md`, et faire
    passer chaque affirmation prouvée à `verified` (url ou evidence + date). Une action forte ou une mise en scène non
    prévue : l'ajouter d'abord aux écarts de la fiche (`deviations`), puis agir.
@@ -106,7 +111,7 @@ Tenir `status.json` à jour à chaque étape (le canvas l'affiche) :
      les journaux, sans regarder l'app ;
    - procédure, consentement (`desktop_consent` du brief) et pièges : [references/hors-navigateur.md](references/hors-navigateur.md).
    Ce que les outils de l'app ne savent pas faire (menus, réglages) : tournage à deux (déroulé clic par clic,
-   Thierry enregistre, puis `import_recording.py`) ; statut `à filmer` s'il est absent.
+   l'utilisateur enregistre, puis `import_recording.py`) ; statut `à filmer` s'il est absent.
 5. **Storyboards** (`storyboard`) : `storyboards\<lang>\S1.json`… (une structure identique par langue), avec ou sans
    slides selon le brief, durée selon le palier. Règles d'écriture par langue : [references/narration.md](references/narration.md).
    Chaque scène porte `"plan": "<id de la scène prévue>"` ; narration et textes à l'écran ne disent que des
@@ -135,9 +140,9 @@ Tenir `status.json` à jour à chaque étape (le canvas l'affiche) :
    La production finit « à vérifier » tant que `python <skill>\tools\coherence.py lint <projet>` (étape `final`)
    échoue : corriger la fiche, les storyboards ou la relecture, puis relancer.
 9. **Livraison** (`terminé`, ou `à valider` s'il y a une prise aveugle) : vidéos par langue + `README_videos.txt`
-   dans `output_dir` ; message final (français) : liste des vidéos et durées, réel / mis en scène, écarts au scénario et
-   actions fortes (validés par Thierry ou décidés en autopilot), statut des features et sa source datée, interventions
-   humaines, séquences à valider par Thierry, limites, liens GitHub.
+   dans `output_dir` ; message final (langue du kickoff, français par défaut) : liste des vidéos et durées, réel / mis en scène, écarts au scénario et
+   actions fortes (validés par l'utilisateur ou décidés en autopilot), statut des features et sa source datée, interventions
+   humaines, séquences à valider par l'utilisateur, limites, liens GitHub.
 
 ## Commandes utiles
 
@@ -157,7 +162,7 @@ Tenir `status.json` à jour à chaque étape (le canvas l'affiche) :
 | Voix seule | `python <skill>\tools\tts.py <projet> --lang fr en` |
 | Timelines seules (rapport d'ajustement) | `python <skill>\tools\build.py <projet> [--voiceover without]` |
 | Planche de contact d'un clip | `python <skill>\tools\sheets.py <projet> sheet s1_trigger.mp4 --start 0 --end 30` |
-| Importer un enregistrement de Thierry (GitHub Copilot app) | `python <skill>\tools\import_recording.py <projet> <fichier.mp4> --name app_x.mp4 [--crop x,y,w,h]` |
+| Importer un enregistrement de l'utilisateur (GitHub Copilot app) | `python <skill>\tools\import_recording.py <projet> <fichier.mp4> --name app_x.mp4 [--crop x,y,w,h]` |
 | Prise automatique hors navigateur : enregistreur (shell async) | `node <skill>\capture\window_rec.mjs --window "GitHub Copilot" --out <projet>\takes --name <take> --max 900` |
 | Vérifier le démarrage et la fenêtre enregistrée | `python <skill>\tools\desktop_take.py recwait <projet> <take>` |
 | Arrêter l'enregistreur et ranger la prise | `python <skill>\tools\desktop_take.py stop <projet> <take>` |
@@ -212,12 +217,12 @@ Notes du README livré : liste `readme_notes` dans `project.json` (corrections, 
       arrière-plan, une fenêtre réduite aussi ; la version web sort en 1280x720 avec une limite de 15 min.
   - **Lancer une scène** : `create_session` revient en ~40 s et la scène agit avant d'être à l'écran ; commencer son
     prompt par une étape sans effet visible. Pour un Project : `navigate_to` d'abord, puis `send_session_message`, et
-    préciser la langue de réponse (un Project a répondu en français, langue préférée de Thierry).
+    préciser la langue de réponse (un Project a répondu en français, la langue de l'utilisateur, le 01/12/2026).
   - **Conversation de scène** (Claude Sonnet 5.5, effort `low`) : sans consigne de rythme, elle enchaîne 4 vues en 10 s.
     Demander « laisse chaque vue affichée une dizaine de secondes ».
   - **Chat de scène** créé avec `detached: true` : `archive_session` le refuse ensuite.
   - **À défaut de prise automatique** :
-    - tournage à deux (Thierry enregistre, `import_recording.py`) ;
+    - tournage à deux (l'utilisateur enregistre, `import_recording.py`) ;
     - ou la page miroir d'une session, `https://github.com/<owner>/<repo>/tasks/<id>` (bandeau « This session is
       offline » normal) ;
     - ou un canvas affiché hors de l'app (harness Node, voir tournage.md).

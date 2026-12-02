@@ -44,7 +44,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import SKILL, load_json, save_json  # noqa: E402
 from lexicon import USER_LEXICON, Lexicon  # noqa: E402
-from tts import DEFAULT_ENDPOINT, token  # noqa: E402
+from tts import DEFAULT_ENDPOINT, require_endpoint, token  # noqa: E402
 
 CANDIDATES = os.path.join(SKILL, "lexicon", "candidates.json")
 CARRIER = {
@@ -333,8 +333,9 @@ def main():
     ap.add_argument("--apply", nargs="?", const="user", choices=["user", "skill"],
                     help="write the picks as say_<lang>: lexicon.user.json (default) or the skill lexicon")
     ap.add_argument("--out")
-    ap.add_argument("--endpoint", default=os.environ.get("AZURE_SPEECH_ENDPOINT", DEFAULT_ENDPOINT))
+    ap.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     a = ap.parse_args()
+    a.endpoint = require_endpoint(a.endpoint)
     lex = Lexicon()
     cands_db = load_json(CANDIDATES, {})
     if a.merge:
