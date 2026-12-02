@@ -63,6 +63,7 @@ button.b:hover { background: var(--accent-muted); }
 button.primary { background: var(--ok); border-color: var(--ok); color: var(--color-white, #fff); font-weight: 600; }
 button.primary:hover { filter: brightness(1.08); background: var(--ok); }
 button.small { padding: 2px 8px; font-size: 12px; }
+button.b.armed { background: var(--err); border-color: var(--err); color: var(--color-white, #fff); font-weight: 600; }
 button:disabled { opacity: .55; cursor: default; }
 .banner { margin: 12px 0; padding: 8px 12px; border-radius: 6px; display: none; white-space: pre-wrap; }
 .banner.ok { display: block; background: var(--ok-muted); border: 1px solid var(--ok); }
@@ -263,6 +264,37 @@ function banner(kind, text) {
   b.textContent = text;
   if (kind === "ok" || kind === "info") setTimeout(() => { if (b.textContent === text) b.className = "banner"; }, 9000);
 }
+// Second click within 5 s confirms. No window.confirm(): the app's iframe may block dialogs (sandbox without allow-modals).
+// The pending confirmation is kept by button identity, so that a refresh of the list (SSE) does not cancel it.
+let armed = null;
+const armKey = (btn) => Object.entries(btn.dataset).filter(([k]) => k !== "label").map(([k, v]) => `${k}=${v}`).join("&");
+function rearm() {
+  document.querySelectorAll("button.armed").forEach((b) => { b.classList.remove("armed"); b.textContent = b.dataset.label; });
+  if (!armed || Date.now() >= armed.until) return void (armed = null);
+  document.querySelectorAll("button.b").forEach((b) => {
+    if (armKey(b) !== armed.key) return;
+    b.dataset.label = b.textContent; b.textContent = armed.label; b.classList.add("armed");
+  });
+}
+function confirmed(btn, label) {
+  const key = armKey(btn);
+  if (armed && armed.key === key && Date.now() < armed.until) { armed = null; rearm(); return true; }
+  armed = { key, label, until: Date.now() + 5000 };
+  rearm();
+  setTimeout(rearm, 5050);
+  return false;
+}
+// The app's iframe may refuse the clipboard API: fall back on execCommand, then on a selection to copy with Ctrl+C.
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
+  ta.remove();
+  return ok;
+}
 function tab(name) {
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
   for (const t of ["new", "runs", "envs", "lex"]) $("tab-" + t).hidden = t !== name;
@@ -356,7 +388,13 @@ $("btnPreview").addEventListener("click", async () => {
     $("preview").textContent = r.prompt; $("previewBox").hidden = false;
   } catch (e) { banner("err", e.message); }
 });
-$("btnCopy").addEventListener("click", () => navigator.clipboard.writeText($("preview").textContent).then(() => banner("ok", "Prompt copié.")));
+$("btnCopy").addEventListener("click", async () => {
+  if (await copyText($("preview").textContent)) return banner("ok", "Prompt copié.");
+  const range = document.createRange();
+  range.selectNodeContents($("preview"));
+  getSelection().removeAllRanges(); getSelection().addRange(range);
+  banner("info", "Copie automatique refusée par l'app : le prompt est sélectionné, fais Ctrl+C.");
+});
 $("btnSave").addEventListener("click", async () => {
   try {
     const r = await api("/api/brief", { brief: collect(), run_id: editingRun });
@@ -402,22 +440,32 @@ function renderRuns() {
         <button class="b small" data-open="${esc(r.dir)}">Dossier du projet</button>
         <button class="b small" data-edit="${esc(r.id)}">Reprendre le brief</button>
         <button class="b small" data-relaunch="${esc(r.id)}">Relancer une session</button>
+        ${(S.archivable || []).includes(st.phase || "brief") ? `<button class="b small" data-archive="${esc(r.id)}">Retirer de la liste</button>` : ""}
       </div>
       ${log ? `<details><summary>Journal</summary><ul class="files">${log}</ul></details>` : ""}
     </div>`;
   }).join("");
+  rearm();
 }
 $("runs").addEventListener("click", async (ev) => {
-  const t = ev.target.closest("[data-open],[data-url],[data-edit],[data-relaunch]");
+  const t = ev.target.closest("[data-open],[data-url],[data-edit],[data-relaunch],[data-archive]");
   if (!t) return;
   try {
     if (t.dataset.open) await api("/api/open", { path: t.dataset.open });
     else if (t.dataset.url) await api("/api/open", { url: t.dataset.url });
     else if (t.dataset.edit) { const r = await api("/api/run?id=" + encodeURIComponent(t.dataset.edit)); fillForm(r.brief); editingRun = r.id; tab("new"); banner("info", `Brief « ${r.brief.title} » chargé : enregistrer met à jour cette production.`); }
     else if (t.dataset.relaunch) {
-      if (!confirm("Créer une nouvelle session de production pour ce brief ?")) return;
-      const r = await api("/api/relaunch", { run_id: t.dataset.relaunch, where: "chat", model: "", mode: "autopilot" });
-      banner("ok", r.status.message); await refresh();
+      const run = S.runs.find((x) => x.id === t.dataset.relaunch) || {};
+      const phase = (run.status || {}).phase || "brief";
+      const busy = !(S.archivable || []).includes(phase) && phase !== "lancement";
+      if (!confirmed(t, busy ? `Phase « ${phase} » : une session y travaille peut-être. Confirmer ?` : "Confirmer : nouvelle session ?")) return;
+      const r = await api("/api/relaunch", { run_id: t.dataset.relaunch });
+      banner("ok", r.status.session ? `Production relancée dans une nouvelle session : ${r.status.session_name}` : r.status.message); await refresh();
+    }
+    else if (t.dataset.archive) {
+      if (!confirmed(t, "Confirmer le retrait ?")) return;
+      const r = await api("/api/archive", { run_id: t.dataset.archive });
+      banner("ok", `Production retirée de la liste. Son dossier est conservé : ${r.to}`); await refresh();
     }
   } catch (e) { banner("err", e.message); }
 });
@@ -435,6 +483,7 @@ function renderEnvs() {
     <p>${esc(e.content)}</p><p class="meta">${esc(e.permissions)}</p>
     <div class="btns" style="margin-top:8px"><button class="b small" data-envedit="${esc(e.id)}">Modifier</button><button class="b small" data-envdel="${esc(e.id)}">Supprimer</button></div></div>`).join("")
     || `<div class="empty">Aucun environnement.</div>`;
+  rearm();
 }
 $("envList").addEventListener("click", async (ev) => {
   const t = ev.target.closest("[data-envedit],[data-envdel],[data-url]");
@@ -442,8 +491,8 @@ $("envList").addEventListener("click", async (ev) => {
   try {
     if (t.dataset.url) return void (await api("/api/open", { url: t.dataset.url }));
     if (t.dataset.envdel) {
-      if (!confirm(`Supprimer l'environnement « ${t.dataset.envdel} » de la liste ? (rien n'est supprimé sur GitHub)`)) return;
-      await api("/api/env-delete", { id: t.dataset.envdel }); await refresh(); banner("ok", "Environnement retiré de la liste.");
+      if (!confirmed(t, "Confirmer la suppression ?")) return;
+      await api("/api/env-delete", { id: t.dataset.envdel }); await refresh(); banner("ok", "Environnement retiré de la liste (rien n'est supprimé sur GitHub).");
       return;
     }
     const e = S.environments.find((x) => x.id === t.dataset.envedit);

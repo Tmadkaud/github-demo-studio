@@ -13,13 +13,17 @@ export const HOME = homedir();
 export const COPILOT_HOME = process.env.COPILOT_HOME || join(HOME, ".copilot");
 export const DATA_ROOT = process.env.GITHUB_DEMO_STUDIO_HOME || join(COPILOT_HOME, "github-demo-studio");
 export const RUNS = join(DATA_ROOT, "runs");
+export const ARCHIVE = join(DATA_ROOT, "archive");
 export const ENV_FILE = join(DATA_ROOT, "environments.json");
 export const USER_LEXICON = join(DATA_ROOT, "lexicon.user.json");
 export const PRON_DIR = join(DATA_ROOT, "pron");
 // Skill of the same checkout as this canvas (repository: .github/extensions/<canvas> -> skills/github-demo-video): the
 // canvas of a branch shows that branch's lexicon and tests its pronunciations; otherwise the installed personal skill.
-const CHECKOUT_SKILL = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "skills", "github-demo-video");
+const CHECKOUT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const CHECKOUT_SKILL = join(CHECKOUT_ROOT, "skills", "github-demo-video");
 export const INSTALLED_SKILL = join(COPILOT_HOME, "skills", "github-demo-video");
+export const INSTALLED_EXTENSION = join(COPILOT_HOME, "extensions", "github-demo-studio", "extension.mjs");
+export const BRANCH_CANVAS_MARKER = ".branch-canvas";
 export const SKILL = existsSync(join(CHECKOUT_SKILL, "SKILL.md")) ? CHECKOUT_SKILL : INSTALLED_SKILL;
 // Productions use the installed skill (main clone, branch main) when there is one: a production outlives the session
 // that launches it, and the worktree of that session disappears when the session is archived.
@@ -59,14 +63,27 @@ export class StudioError extends Error {
 
 export const CANVAS_NAME = "Studio démos GitHub";
 
-// A session on the github-demo-studio repository loads two copies of this canvas (seen on 02/12/2026): the installed one
-// (~/.copilot/extensions, branch main of the main clone) and the repository's own (.github/extensions, the session's
-// branch). The second one shows its branch in its name.
-export function canvasLabel(extensionPath, branchOf = gitBranch) {
+function isInstalledCopy(extensionPath) {
     const own = resolve(String(extensionPath).replace(/^\\\\\?\\/, ""));
-    const installed = resolve(COPILOT_HOME, "extensions") + sep;
-    if (own.toLowerCase().startsWith(installed.toLowerCase())) return CANVAS_NAME;
+    return own.toLowerCase().startsWith((resolve(COPILOT_HOME, "extensions") + sep).toLowerCase());
+}
+
+// A session on the github-demo-studio repository loads two copies of this extension: the installed one
+// (~/.copilot/extensions, branch main of the main clone) and the repository's own (.github/extensions, the session's
+// branch). Both are discovered (SDK docs/agent-author.md; seen on 02/12/2026). The second one shows its branch in its name.
+export function canvasLabel(extensionPath, branchOf = gitBranch) {
+    if (isInstalledCopy(extensionPath)) return CANVAS_NAME;
+    const own = resolve(String(extensionPath).replace(/^\\\\\?\\/, ""));
     return `${CANVAS_NAME} (branche ${branchOf(dirname(own)) || "du repository"})`;
+}
+
+// The copy of a checkout declares its canvas only when the canvas is not installed, or when the checkout has a
+// .branch-canvas file (to try a branch's canvas in the app). Otherwise each session on the repository showed two
+// « Studio démos GitHub », the second one as old as its worktree: on 02/12/2026, productions were launched from a
+// worktree's copy older than the fix of the launch.
+export function declaresCanvas(extensionPath, exists = existsSync) {
+    if (isInstalledCopy(extensionPath)) return true;
+    return !exists(INSTALLED_EXTENSION) || exists(join(CHECKOUT_ROOT, BRANCH_CANVAS_MARKER));
 }
 
 function gitBranch(dir) {
@@ -396,7 +413,7 @@ export async function saveBrief(input, { runId } = {}) {
         id = base;
         for (let n = 2; existsSync(join(RUNS, id)); n++) id = `${base}-${n}`;
     }
-    const dir = join(RUNS, id);
+    const dir = runDir(id);
     const previous = await readJson(join(dir, "brief.json"), {});
     brief.id = id;
     brief.created = previous.created || new Date().toISOString();
@@ -434,6 +451,7 @@ export async function listRuns() {
         const brief = await readJson(join(dir, "brief.json"), null);
         if (!brief) continue;
         const status = await readJson(join(dir, "status.json"), {});
+        if (status.session) status.session = sessionUrl(status.session);
         const project = await readJson(join(dir, "project.json"), {});
         const outputDir = project.output_dir || brief.output_dir;
         out.push({
@@ -452,14 +470,37 @@ export async function listRuns() {
             outputs: await listOutputs(dir, outputDir),
         });
     }
-    return out.sort((a, b) => String(b.status.updated || b.created).localeCompare(String(a.status.updated || a.created)));
+    // Dates are written as UTC by the canvas and with the local offset by tools/status.py: compare instants, not strings.
+    const when = (r) => Date.parse(r.status.updated || r.created || "") || 0;
+    return out.sort((a, b) => when(b) - when(a));
+}
+
+function runDir(id) {
+    id = String(id || "");
+    if (!/^[A-Za-z0-9][\w.-]{0,119}$/.test(id) || id.includes("..")) throw new StudioError("unknown_run", `Production inconnue : ${id}`);
+    return join(RUNS, id);
 }
 
 export async function getRun(id) {
-    const dir = join(RUNS, id);
+    const dir = runDir(id);
     const brief = await readJson(join(dir, "brief.json"), null);
     if (!brief) throw new StudioError("unknown_run", `Production inconnue : ${id}`);
     return { id, dir, brief, status: await readJson(join(dir, "status.json"), {}) };
+}
+
+// Phases after which no session writes in the run any more: the run can leave the list (folder moved to archive/).
+export const ARCHIVABLE = ["brief", "bloqué", "terminé", "à valider", "à vérifier", "à filmer"];
+
+export async function archiveRun(id) {
+    const { dir, status } = await getRun(id);
+    if (status.phase && !ARCHIVABLE.includes(status.phase)) {
+        throw new StudioError("run_active", `Production en cours (phase « ${status.phase} ») : retire-la une fois terminée ou bloquée.`);
+    }
+    await mkdir(ARCHIVE, { recursive: true });
+    let to = join(ARCHIVE, id);
+    for (let n = 2; existsSync(to); n++) to = join(ARCHIVE, `${id}-${n}`);
+    await rename(dir, to);
+    return { archived: id, to };
 }
 
 export async function updateStatus(id, fields) {
@@ -533,6 +574,13 @@ export function sessionLink(text) {
     return typeof text === "string" ? text.match(/\bghapp:\/\/sessions\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/i)?.[0] : undefined;
 }
 
+// tools/status.py --session takes a session id or its ghapp:// link: the canvas opens the link.
+export function sessionUrl(value) {
+    const s = String(value ?? "").trim();
+    if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(s)) return `ghapp://sessions/${s}`;
+    return sessionLink(s) || "";
+}
+
 // First message of the production session when the agent of the canvas's conversation creates it: short, so that the
 // agent copies it exactly. The full prompt is in kickoff.md, next to the brief.
 function shortKickoff(brief, dir) {
@@ -555,7 +603,7 @@ function toolError(result) {
 
 // Records the link of the production session when the agent of the canvas's conversation creates it (route "agent").
 const LINK_WAIT_MS = 15 * 60 * 1000;
-function watchCreatedSession(session, id, name, kickoffFile) {
+function watchCreatedSession(session, id, name, kickoffFile, waitMs = LINK_WAIT_MS) {
     if (typeof session?.on !== "function") return () => {};
     const calls = new Set();
     let off = null;
@@ -578,12 +626,19 @@ function watchCreatedSession(session, id, name, kickoffFile) {
                 .catch(() => {});
         }
     });
-    timer = setTimeout(stop, LINK_WAIT_MS);
+    timer = setTimeout(async () => {
+        stop();
+        const st = await getRun(id).then((r) => r.status, () => null);
+        if (st?.phase === "lancement" && !st.session) {
+            await updateStatus(id, { message: `Lien de la session non reçu après ${Math.round(waitMs / 60000)} min : regarde la conversation où le canvas est ouvert (la demande y attend peut-être), puis « Relancer une session » si besoin.` })
+                .catch(() => {});
+        }
+    }, waitMs);
     timer.unref?.();
     return stop;
 }
 
-export async function launchRun(session, id, { where = "chat", model = "", mode = "autopilot" } = {}) {
+export async function launchRun(session, id, { where = "chat", model = "", mode = "autopilot", linkWaitMs = LINK_WAIT_MS } = {}) {
     const { dir, brief } = await getRun(id);
     if (!MODES.includes(mode)) throw new StudioError("bad_mode", `Mode inconnu : ${mode}`);
     if (model && !MODELS.some((m) => m.id === model)) throw new StudioError("bad_model", `Modèle inconnu : ${model}`);
@@ -602,7 +657,8 @@ export async function launchRun(session, id, { where = "chat", model = "", mode 
     const args = { name, coordinate_with_creator: false, kickoff };
     if (projectId) Object.assign(args, { session_kind: "project", project_id: projectId, workspace_type: "worktree" });
     else args.session_kind = "chat";
-    await updateStatus(id, { phase: "lancement", message: "Création de la session de production…", launched: new Date().toISOString(), session: "" });
+    await updateStatus(id, { phase: "lancement", message: "Création de la session de production…", launched: new Date().toISOString(), session: "",
+        launch: { where, model, mode } });
     // 1. Direct: the app's create_session tool, through the session's native invocation pipeline.
     let refused = "tools.execute indisponible";
     if (typeof session?.rpc?.tools?.execute === "function") {
@@ -629,7 +685,7 @@ export async function launchRun(session, id, { where = "chat", model = "", mode 
         phase: "lancement", route: "agent", prompt, session_name: name,
         message: `Création confiée à l'agent de la conversation du canvas (appel direct refusé par l'app : ${refused}) ; le lien de la session de production s'affichera ici.`,
     });
-    const stop = watchCreatedSession(session, id, name, kickoffFile);
+    const stop = watchCreatedSession(session, id, name, kickoffFile, linkWaitMs);
     try {
         await session.send({ prompt: agentRequest(viaAgent), displayPrompt: `${CANVAS_NAME} : création de la session de production « ${brief.title} »` });
     } catch (err) {
@@ -639,6 +695,17 @@ export async function launchRun(session, id, { where = "chat", model = "", mode 
         throw new StudioError("create_failed", msg);
     }
     return status;
+}
+
+// « Relancer une session » keeps the choices of the last launch (where, model, mode) unless told otherwise.
+export async function relaunchRun(session, id, { where, model, mode, linkWaitMs } = {}) {
+    const last = (await getRun(id)).status.launch || {};
+    return launchRun(session, id, {
+        where: where || last.where || "chat",
+        model: model ?? last.model ?? "",
+        mode: mode || last.mode || "autopilot",
+        ...(linkWaitMs ? { linkWaitMs } : {}),
+    });
 }
 
 // ---------- pronunciation test ----------
@@ -653,7 +720,7 @@ export async function pronTest(term, lang = "fr", say = "") {
     const stamp = Date.now().toString(36);
     const dir = join(PRON_DIR, stamp);
     await mkdir(dir, { recursive: true });
-    const args = [join(SKILL, "tools", "pron_check.py"), "--lang", lang, "--terms", term, "--save-audio", dir];
+    const args = [process.env.GITHUB_DEMO_STUDIO_PRON_CHECK || join(SKILL, "tools", "pron_check.py"), "--lang", lang, "--terms", term, "--save-audio", dir];
     if (say) args.push("--say", say);
     const out = await new Promise((done, fail) => {
         const child = spawn("python", args, { windowsHide: true, env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
