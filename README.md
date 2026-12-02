@@ -55,8 +55,8 @@ la skill, met à jour l'onglet Productions et publie les vidéos dans `~/Downloa
   « ouvre le canvas » dans le premier message échoue (constaté deux fois le 02/12/2026). L'ouvrir au message suivant,
   ou depuis le menu des canvas.
 - La session de production reçoit le prompt complet, ou un prompt court qui renvoie au fichier `kickoff.md` du run.
-- La session de production apparaît sous la conversation qui l'a lancée : archiver cette conversation pendant la
-  production l'arrête.
+- La session de production est rattachée à la conversation qui l'a lancée (sa session parente). Archiver cette
+  conversation ne l'archive pas (constaté le 02/12/2026) : l'archiver à part, une fois la production terminée.
 - Les productions utilisent toujours la skill installée (`~/.copilot/skills/github-demo-video`, branche `main` du
   clone principal), même lancées depuis le canvas d'une branche.
 
