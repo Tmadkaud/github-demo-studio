@@ -7,7 +7,7 @@
 // Données : ~/.copilot/github-demo-studio (environments.json, runs/<id>/, lexicon.user.json, pron/).
 // Rien n'est envoyé hors du poste, sauf le test de prononciation (Azure Speech, compte az de l'utilisateur).
 import { createServer } from "node:http";
-import { readFile, mkdir } from "node:fs/promises";
+import { readFile, mkdir, appendFile } from "node:fs/promises";
 import { existsSync, watch } from "node:fs";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -18,7 +18,8 @@ import * as studio from "./studio.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const UI_FILE = join(HERE, "ui.html");
-const CANVAS_TITLE = studio.canvasLabel(process.env.EXTENSION_PATH || fileURLToPath(import.meta.url));
+const EXTENSION_PATH = process.env.EXTENSION_PATH || fileURLToPath(import.meta.url);
+const CANVAS_TITLE = studio.canvasLabel(EXTENSION_PATH);
 let session = null;
 let serverPromise = null;
 let watcher = null;
@@ -32,7 +33,7 @@ function toCanvasError(err) {
 async function state() {
     const [environments, runs, lex] = await Promise.all([studio.loadEnvironments(), studio.listRuns(), studio.loadLexicon()]);
     return { environments, runs, voices: lex.voices, tiers: studio.TIERS, voiceover: studio.VOICEOVER, models: studio.MODELS, modes: studio.MODES,
-        langs: studio.LANGS, dataRoot: studio.DATA_ROOT };
+        langs: studio.LANGS, archivable: studio.ARCHIVABLE, dataRoot: studio.DATA_ROOT };
 }
 
 function runSummary(r) {
@@ -79,6 +80,8 @@ function readBody(req) {
 }
 
 function launchShell(target) {
+    // Tests (dev/e2e_canvas.mjs): record the target instead of opening it.
+    if (process.env.GITHUB_DEMO_STUDIO_OPEN_LOG) return appendFile(process.env.GITHUB_DEMO_STUDIO_OPEN_LOG, target + "\n", "utf8");
     return new Promise((done, fail) => {
         const child = spawn("explorer.exe", [target], { detached: true, stdio: "ignore" });
         child.once("error", fail);
@@ -163,9 +166,14 @@ async function route(req, res, token) {
             return sendJson(res, 200, { id: r.id, status });
         }
         case "/api/relaunch": {
-            const status = await studio.launchRun(session, String(body.run_id || ""), { where: body.where || "chat", model: body.model || "", mode: body.mode || "autopilot" });
+            const status = await studio.relaunchRun(session, String(body.run_id || ""), { where: body.where, model: body.model, mode: body.mode });
             emit("runs", {});
             return sendJson(res, 200, { status });
+        }
+        case "/api/archive": {
+            const r = await studio.archiveRun(String(body.run_id || ""));
+            emit("runs", {});
+            return sendJson(res, 200, r);
         }
         case "/api/env":
             return sendJson(res, 200, await studio.saveEnvironment(body.env || {}));
@@ -266,116 +274,127 @@ const launchProps = {
     mode: { type: "string", enum: studio.MODES },
 };
 
-session = await joinSession({
-    canvases: {
-        definitions: [
-            createCanvas({
-                id: "github-demo-studio",
-                displayName: CANVAS_TITLE,
-                description:
-                    "Brief d'une démo vidéo GitHub (scénario, langues fr/en/es/pt, avec ou sans slides, avec ou sans voice-over, durée 1 à 30+ min, environnements présélectionnés), lancement de la production dans une nouvelle session (skill github-demo-video), suivi des productions, environnements et lexique technique avec test de prononciation.",
-                inputSchema: {
-                    type: "object",
-                    properties: {
-                        tab: { type: "string", enum: ["new", "runs", "envs", "lex"], description: "Onglet affiché à l'ouverture." },
-                    },
-                    additionalProperties: false,
-                },
-                actions: [
-                    {
-                        name: "get_state",
-                        description: "Environnements (avec droits), productions (phase, message, sorties), voix par langue, paliers de durée, options de voice-over, modèles et modes de lancement.",
-                        handler: async () => {
-                            try {
-                                const s = await state();
-                                return { ...s, runs: s.runs.map(runSummary) };
-                            } catch (e) { throw toCanvasError(e); }
-                        },
-                    },
-                    {
-                        name: "create_brief",
-                        description: "Enregistre un brief (nouvelle production) ; avec launch=true, crée aussi la session de production. Retourne l'id, le dossier et le statut.",
-                        inputSchema: { type: "object", properties: { brief: briefSchema, launch: { type: "boolean" }, ...launchProps }, required: ["brief"], additionalProperties: false },
-                        handler: async (ctx) => {
-                            try {
-                                const r = await studio.saveBrief(ctx.input.brief);
-                                let status = (await studio.getRun(r.id)).status;
-                                if (ctx.input.launch) status = await studio.launchRun(session, r.id, ctx.input);
-                                emit("runs", {});
-                                return { id: r.id, dir: r.dir, status };
-                            } catch (e) { throw toCanvasError(e); }
-                        },
-                    },
-                    {
-                        name: "prefill_form",
-                        description: "Pré-remplit le formulaire « Nouvelle démo » du canvas (l'utilisateur relit puis lance lui-même).",
-                        inputSchema: { type: "object", properties: { brief: { type: "object" } }, required: ["brief"], additionalProperties: false },
-                        handler: async (ctx) => {
-                            emit("prefill", { brief: ctx.input.brief });
-                            return { prefilled: true, listeners: sseClients.size };
-                        },
-                    },
-                    {
-                        name: "launch_run",
-                        description: "Crée une session de production pour un brief déjà enregistré (id d'une production).",
-                        inputSchema: { type: "object", properties: { run_id: { type: "string" }, ...launchProps }, required: ["run_id"], additionalProperties: false },
-                        handler: async (ctx) => {
-                            try {
-                                const status = await studio.launchRun(session, ctx.input.run_id, ctx.input);
-                                emit("runs", {});
-                                return status;
-                            } catch (e) { throw toCanvasError(e); }
-                        },
-                    },
-                    {
-                        name: "update_run_status",
-                        description: "Met à jour l'avancement d'une production (phase, message, progress 0..1). Équivalent de tools/status.py.",
-                        inputSchema: { type: "object", properties: { run_id: { type: "string" }, phase: { type: "string" }, message: { type: "string" }, progress: { type: "number", minimum: 0, maximum: 1 } }, required: ["run_id"], additionalProperties: false },
-                        handler: async (ctx) => {
-                            try {
-                                const { run_id, ...fields } = ctx.input;
-                                const st = await studio.updateStatus(run_id, fields);
-                                emit("runs", {});
-                                return st;
-                            } catch (e) { throw toCanvasError(e); }
-                        },
-                    },
-                    {
-                        name: "upsert_environment",
-                        description: "Ajoute ou modifie un environnement de démo (id, label, kind repository|organization|enterprise|app|other, host, url, extra_urls, account, gh_env, content, permissions, app_project_id, local_path, edge_profile, default ; pour une app de bureau : app_id, window_title, observe blind|open, drive native-tools|computer-use, recorder).",
-                        inputSchema: { type: "object", properties: { env: { type: "object" } }, required: ["env"], additionalProperties: false },
-                        handler: async (ctx) => {
-                            try {
-                                const e = await studio.saveEnvironment(ctx.input.env);
-                                emit("runs", {});
-                                return e;
-                            } catch (e) { throw toCanvasError(e); }
-                        },
-                    },
-                    {
-                        name: "add_term",
-                        description: "Ajoute un terme au lexique personnel. say = forme orale en narration anglaise ; say_fr / say_es / say_pt = réécriture lue par la voix française, espagnole ou portugaise (sans changer d'accent), à choisir avec le test de prononciation.",
-                        inputSchema: { type: "object", properties: { term: { type: "string" }, cat: { type: "string", enum: ["product", "jargon", "ui", "acronym"] }, say: { type: "string" }, say_fr: { type: "string" }, say_es: { type: "string" }, say_pt: { type: "string" }, native: { type: "boolean" }, note: { type: "string" } }, required: ["term"], additionalProperties: false },
-                        handler: async (ctx) => {
-                            try { return await studio.addUserTerm(ctx.input); } catch (e) { throw toCanvasError(e); }
-                        },
-                    },
-                    {
-                        name: "focus",
-                        description: "Affiche un onglet du canvas : new, runs, envs, lex.",
-                        inputSchema: { type: "object", properties: { tab: { type: "string", enum: ["new", "runs", "envs", "lex"] } }, required: ["tab"], additionalProperties: false },
-                        handler: async (ctx) => {
-                            emit("focus", { tab: ctx.input.tab });
-                            return { focused: ctx.input.tab, listeners: sseClients.size };
-                        },
-                    },
-                ],
-                open: async (ctx) => {
-                    const { url } = await ensureServer();
-                    const tab = ctx.input?.tab;
-                    return { title: CANVAS_TITLE, url: tab ? `${url}?tab=${encodeURIComponent(tab)}` : url };
-                },
-            }),
-        ],
+const canvas = createCanvas({
+    id: "github-demo-studio",
+    displayName: CANVAS_TITLE,
+    description:
+        "Brief d'une démo vidéo GitHub (scénario, langues fr/en/es/pt, avec ou sans slides, avec ou sans voice-over, durée 1 à 30+ min, environnements présélectionnés), lancement de la production dans une nouvelle session (skill github-demo-video), suivi des productions, environnements et lexique technique avec test de prononciation.",
+    inputSchema: {
+        type: "object",
+        properties: {
+            tab: { type: "string", enum: ["new", "runs", "envs", "lex"], description: "Onglet affiché à l'ouverture." },
+        },
+        additionalProperties: false,
+    },
+    actions: [
+        {
+            name: "get_state",
+            description: "Environnements (avec droits), productions (phase, message, sorties), voix par langue, paliers de durée, options de voice-over, modèles et modes de lancement.",
+            handler: async () => {
+                try {
+                    const s = await state();
+                    return { ...s, runs: s.runs.map(runSummary) };
+                } catch (e) { throw toCanvasError(e); }
+            },
+        },
+        {
+            name: "create_brief",
+            description: "Enregistre un brief (nouvelle production) ; avec launch=true, crée aussi la session de production. Retourne l'id, le dossier et le statut.",
+            inputSchema: { type: "object", properties: { brief: briefSchema, launch: { type: "boolean" }, ...launchProps }, required: ["brief"], additionalProperties: false },
+            handler: async (ctx) => {
+                try {
+                    const r = await studio.saveBrief(ctx.input.brief);
+                    let status = (await studio.getRun(r.id)).status;
+                    if (ctx.input.launch) status = await studio.launchRun(session, r.id, ctx.input);
+                    emit("runs", {});
+                    return { id: r.id, dir: r.dir, status };
+                } catch (e) { throw toCanvasError(e); }
+            },
+        },
+        {
+            name: "prefill_form",
+            description: "Pré-remplit le formulaire « Nouvelle démo » du canvas (l'utilisateur relit puis lance lui-même).",
+            inputSchema: { type: "object", properties: { brief: { type: "object" } }, required: ["brief"], additionalProperties: false },
+            handler: async (ctx) => {
+                emit("prefill", { brief: ctx.input.brief });
+                return { prefilled: true, listeners: sseClients.size };
+            },
+        },
+        {
+            name: "launch_run",
+            description: "Crée une session de production pour un brief déjà enregistré (id d'une production). where, model et mode omis : ceux du dernier lancement de cette production.",
+            inputSchema: { type: "object", properties: { run_id: { type: "string" }, ...launchProps }, required: ["run_id"], additionalProperties: false },
+            handler: async (ctx) => {
+                try {
+                    const { run_id, ...options } = ctx.input;
+                    const status = await studio.relaunchRun(session, run_id, options);
+                    emit("runs", {});
+                    return status;
+                } catch (e) { throw toCanvasError(e); }
+            },
+        },
+        {
+            name: "archive_run",
+            description: `Retire une production de la liste (dossier déplacé dans ${studio.ARCHIVE}) ; seulement aux phases ${studio.ARCHIVABLE.join(", ")}.`,
+            inputSchema: { type: "object", properties: { run_id: { type: "string" } }, required: ["run_id"], additionalProperties: false },
+            handler: async (ctx) => {
+                try {
+                    const r = await studio.archiveRun(ctx.input.run_id);
+                    emit("runs", {});
+                    return r;
+                } catch (e) { throw toCanvasError(e); }
+            },
+        },
+        {
+            name: "update_run_status",
+            description: "Met à jour l'avancement d'une production (phase, message, progress 0..1). Équivalent de tools/status.py.",
+            inputSchema: { type: "object", properties: { run_id: { type: "string" }, phase: { type: "string" }, message: { type: "string" }, progress: { type: "number", minimum: 0, maximum: 1 } }, required: ["run_id"], additionalProperties: false },
+            handler: async (ctx) => {
+                try {
+                    const { run_id, ...fields } = ctx.input;
+                    const st = await studio.updateStatus(run_id, fields);
+                    emit("runs", {});
+                    return st;
+                } catch (e) { throw toCanvasError(e); }
+            },
+        },
+        {
+            name: "upsert_environment",
+            description: "Ajoute ou modifie un environnement de démo (id, label, kind repository|organization|enterprise|app|other, host, url, extra_urls, account, gh_env, content, permissions, app_project_id, local_path, edge_profile, default ; pour une app de bureau : app_id, window_title, observe blind|open, drive native-tools|computer-use, recorder).",
+            inputSchema: { type: "object", properties: { env: { type: "object" } }, required: ["env"], additionalProperties: false },
+            handler: async (ctx) => {
+                try {
+                    const e = await studio.saveEnvironment(ctx.input.env);
+                    emit("runs", {});
+                    return e;
+                } catch (e) { throw toCanvasError(e); }
+            },
+        },
+        {
+            name: "add_term",
+            description: "Ajoute un terme au lexique personnel. say = forme orale en narration anglaise ; say_fr / say_es / say_pt = réécriture lue par la voix française, espagnole ou portugaise (sans changer d'accent), à choisir avec le test de prononciation.",
+            inputSchema: { type: "object", properties: { term: { type: "string" }, cat: { type: "string", enum: ["product", "jargon", "ui", "acronym"] }, say: { type: "string" }, say_fr: { type: "string" }, say_es: { type: "string" }, say_pt: { type: "string" }, native: { type: "boolean" }, note: { type: "string" } }, required: ["term"], additionalProperties: false },
+            handler: async (ctx) => {
+                try { return await studio.addUserTerm(ctx.input); } catch (e) { throw toCanvasError(e); }
+            },
+        },
+        {
+            name: "focus",
+            description: "Affiche un onglet du canvas : new, runs, envs, lex.",
+            inputSchema: { type: "object", properties: { tab: { type: "string", enum: ["new", "runs", "envs", "lex"] } }, required: ["tab"], additionalProperties: false },
+            handler: async (ctx) => {
+                emit("focus", { tab: ctx.input.tab });
+                return { focused: ctx.input.tab, listeners: sseClients.size };
+            },
+        },
+    ],
+    open: async (ctx) => {
+        const { url } = await ensureServer();
+        const tab = ctx.input?.tab;
+        return { title: CANVAS_TITLE, url: tab ? `${url}?tab=${encodeURIComponent(tab)}` : url };
     },
 });
+
+// In a session on this repository, the copy of the session's checkout stays silent next to the installed canvas
+// (studio.declaresCanvas: create .branch-canvas at the root of the checkout to try a branch's canvas in the app).
+session = await joinSession(studio.declaresCanvas(EXTENSION_PATH) ? { canvases: { definitions: [canvas] } } : {});

@@ -9,6 +9,9 @@ node_modules/
 .source-write.lock
 *.tmp
 
+# Turns on the canvas of this checkout in the app's sessions (studio.declaresCanvas)
+.branch-canvas
+
 # OS
 Thumbs.db
 .DS_Store
